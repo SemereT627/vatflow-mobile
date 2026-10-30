@@ -27,6 +27,17 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+/** Parses a typed number, accepting "," as the decimal separator (some Android
+ * keypads). */
+function parseDecimal(text: string): number {
+  return parseFloat(text.trim().replace(",", "."));
+}
+
+/** Quantities keep up to 3 decimals (e.g. 12.345 m²). */
+function roundQuantity(n: number): number {
+  return Math.round(n * 1000) / 1000;
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<SaleCartItem[]>([]);
   const [editing, setEditing] = useState<EditingSale | null>(null);
@@ -66,15 +77,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   function changeQuantity(productId: string, delta: number) {
     setCart((prev) =>
       prev
-        .map((line) => (line.productId === productId ? { ...line, quantity: line.quantity + delta } : line))
+        .map((line) =>
+          line.productId === productId
+            ? { ...line, quantity: roundQuantity(line.quantity + delta) }
+            : line
+        )
         .filter((line) => line.quantity > 0)
     );
   }
 
   function commitLineQuantity(productId: string, text: string) {
-    const parsed = parseFloat(text);
-    const quantity = Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : NaN;
-    if (quantity > 0) {
+    const quantity = roundQuantity(parseDecimal(text));
+    if (Number.isFinite(quantity) && quantity > 0) {
       setCart((prev) => prev.map((line) => (line.productId === productId ? { ...line, quantity } : line)));
     }
   }
@@ -85,7 +99,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   function updateLinePrice(productId: string, priceText: string) {
     setCart((prev) =>
-      prev.map((line) => (line.productId === productId ? { ...line, unitPrice: parseFloat(priceText) || 0 } : line))
+      prev.map((line) => (line.productId === productId ? { ...line, unitPrice: parseDecimal(priceText) || 0 } : line))
     );
   }
 
