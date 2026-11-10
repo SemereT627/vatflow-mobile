@@ -1,4 +1,5 @@
 import * as SQLite from "expo-sqlite";
+import { supabase } from "@/lib/supabase";
 
 export type SyncStatus = "pending" | "syncing" | "synced" | "rejected";
 /** Admin review of a synced receipt (server-side status, mirrored locally). */
@@ -46,7 +47,9 @@ function getDb() {
       `);
       // Columns added after the first release — ALTER fails harmlessly on
       // devices that already have them.
-      for (const column of ["review_status TEXT", "review_note TEXT"]) {
+      // user_id: owner of a queued/stored receipt, so a second seller on the
+      // same phone neither sees nor syncs (under their own name) the first's.
+      for (const column of ["review_status TEXT", "review_note TEXT", "user_id TEXT"]) {
         try {
           await db.execAsync(`ALTER TABLE pending_sales ADD COLUMN ${column}`);
         } catch {
@@ -57,6 +60,21 @@ function getDb() {
     });
   }
   return dbPromise;
+}
+
+let legacyClaimed = false;
+
+/** Signed-in user's id, or null when signed out (then no receipts are shown or
+ * synced). Receipts stored before user_id existed are given to the first user
+ * seen after the upgrade — in practice the phone's only seller. */
+async function currentUserId(db: SQLite.SQLiteDatabase): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user.id ?? null;
+  if (userId && !legacyClaimed) {
+    await db.runAsync("UPDATE pending_sales SET user_id = ? WHERE user_id IS NULL", [userId]);
+    legacyClaimed = true;
+  }
+  return userId;
 }
 
 export type CachedProduct = {
@@ -168,13 +186,16 @@ export async function enqueueSale(input: {
   items: SaleCartItem[];
 }) {
   const db = await getDb();
+  const userId = await currentUserId(db);
+  if (!userId) throw new Error("Not signed in");
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `INSERT INTO pending_sales
-        (client_id, vat_receipt_number, sale_date, buyer_tin, buyer_name, status, created_at)
-       VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
+        (client_id, user_id, vat_receipt_number, sale_date, buyer_tin, buyer_name, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)`,
       [
         input.clientId,
+        userId,
         input.vatReceiptNumber,
         input.saleDate,
         input.buyerTin,
@@ -221,16 +242,20 @@ async function attachSaleItems(
 
 export async function getAllSales(): Promise<PendingSale[]> {
   const db = await getDb();
+  const userId = await currentUserId(db);
   const rows = await db.getAllAsync<PendingSaleRow>(
-    "SELECT * FROM pending_sales ORDER BY created_at DESC"
+    "SELECT * FROM pending_sales WHERE user_id = ? ORDER BY created_at DESC",
+    [userId]
   );
   return attachSaleItems(db, rows);
 }
 
 export async function getPendingSales(): Promise<PendingSale[]> {
   const db = await getDb();
+  const userId = await currentUserId(db);
   const rows = await db.getAllAsync<PendingSaleRow>(
-    "SELECT * FROM pending_sales WHERE status IN ('pending', 'syncing') ORDER BY created_at ASC"
+    "SELECT * FROM pending_sales WHERE user_id = ? AND status IN ('pending', 'syncing') ORDER BY created_at ASC",
+    [userId]
   );
   return attachSaleItems(db, rows);
 }
@@ -345,6 +370,8 @@ export type ServerSale = {
  */
 export async function applyServerSales(sales: ServerSale[]) {
   const db = await getDb();
+  const userId = await currentUserId(db);
+  if (!userId) return;
   await db.withTransactionAsync(async () => {
     for (const s of sales) {
       if (!s.vatReceiptNumber || !s.saleDate || !s.items) {
@@ -357,8 +384,8 @@ export async function applyServerSales(sales: ServerSale[]) {
 
       const result = await db.runAsync(
         `INSERT INTO pending_sales
-          (client_id, server_id, vat_receipt_number, sale_date, buyer_tin, buyer_name, status, created_at, review_status, review_note)
-         VALUES (?, ?, ?, ?, ?, ?, 'synced', ?, ?, ?)
+          (client_id, user_id, server_id, vat_receipt_number, sale_date, buyer_tin, buyer_name, status, created_at, review_status, review_note)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'synced', ?, ?, ?)
          ON CONFLICT (client_id) DO UPDATE SET
            server_id = excluded.server_id,
            sale_date = excluded.sale_date,
@@ -369,6 +396,7 @@ export async function applyServerSales(sales: ServerSale[]) {
          WHERE pending_sales.status = 'synced'`,
         [
           s.clientId,
+          userId,
           s.id,
           s.vatReceiptNumber,
           s.saleDate,
