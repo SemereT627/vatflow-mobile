@@ -4,45 +4,38 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
-      // Mirrors vatflow-web's dark ledger theme (src/app/globals.css) so both
-      // apps read as one product.
+      // Same values as constants/theme.ts (vatflow-web's "Pulse" dark tokens).
       colors: {
-        background: "#0f1613",
-        surface: "#171f1b",
-        "surface-alt": "#1e2723",
-        line: "#2a332d",
-        ink: "#edeae0",
-        "ink-soft": "#9ca79e",
-        "ink-faint": "#6b756e",
-        brand: "#2aa57f",
-        "brand-ink": "#08130f",
-        accent: "#e0a648",
-        "accent-ink": "#241505",
-        danger: "#e5584a",
-        "danger-soft": "#3a1712",
-        success: "#3fbe55",
-        "success-soft": "#173622",
-        warning: "#d9a441",
-        "warning-soft": "#3a2e12",
+        background: "#0d0d0f",
+        surface: "#141414",
+        "surface-2": "#1b1b1a",
+        line: "rgba(255,255,255,0.07)",
+        ink: "#f4f4f2",
+        "ink-soft": "#9d9d9a",
+        "ink-faint": "#6a6a67",
+        brand: "#9cea36",
+        "brand-ink": "#0e1802",
+        "brand-tint": "rgba(156,234,54,0.15)",
+        good: "#9cea36",
+        "good-bg": "#262d14",
+        warn: "#d9a441",
+        "warn-bg": "#3a2e12",
+        critical: "#e5584a",
+        "critical-bg": "#321b15",
       },
       borderRadius: {
-        sm: "6px",
-        md: "10px",
-        lg: "16px",
+        tile: "12px",
+        row: "14px",
+        card: "16px",
       },
-      // Same type system as vatflow-web: Inter for text and headings, Geist
-      // Mono for data. Each token maps straight to one loaded weight — React
-      // Native has no font-weight synthesis for custom fonts, so don't pair
-      // these with font-bold/font-semibold, use the matching weight token.
+      // Lexend + Geist Mono, like vatflow-web. Each token is one loaded weight:
+      // React Native can't synthesize weights for custom fonts, so never add
+      // font-bold/font-semibold — use the matching token.
       fontFamily: {
-        sans: ["Inter_400Regular"],
-        "sans-medium": ["Inter_500Medium"],
-        "sans-semibold": ["Inter_600SemiBold"],
-        "sans-bold": ["Inter_700Bold"],
-        "sans-extrabold": ["Inter_800ExtraBold"],
-        "heading-semibold": ["Inter_600SemiBold"],
-        heading: ["Inter_700Bold"],
-        "heading-extrabold": ["Inter_800ExtraBold"],
+        sans: ["Lexend_400Regular"],
+        "sans-medium": ["Lexend_500Medium"],
+        "sans-semibold": ["Lexend_600SemiBold"],
+        "sans-bold": ["Lexend_700Bold"],
         mono: ["GeistMono_500Medium"],
         "mono-semibold": ["GeistMono_600SemiBold"],
       },

@@ -3,7 +3,7 @@ import { getCachedCatalog, getCachedProfile, type CachedProduct, type PendingSal
 import { DEFAULT_VAT_RATE } from "@/lib/vat";
 
 /** Set while fixing a receipt an admin sent back — saving resubmits it. */
-export type EditingSale = { clientId: string; serverId: string; saleDate: string };
+export type EditingSale = { clientId: string; serverId: string; saleDate: string; reviewNote: string | null };
 
 type CartContextValue = {
   cart: SaleCartItem[];
@@ -121,7 +121,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setReceiptNumber(sale.vatReceiptNumber);
     setBuyerName(sale.buyerName ?? "");
     setBuyerTin(sale.buyerTin ?? "");
-    setEditing({ clientId: sale.clientId, serverId: sale.serverId, saleDate: sale.saleDate });
+    setEditing({ clientId: sale.clientId, serverId: sale.serverId, saleDate: sale.saleDate, reviewNote: sale.reviewNote });
   }
 
   function resetSale() {

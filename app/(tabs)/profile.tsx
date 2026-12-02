@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { View, Text, Pressable, StyleSheet, ScrollView, Alert, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, ScrollView, Alert, ActivityIndicator } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,7 +7,8 @@ import Constants from "expo-constants";
 import { useAuth } from "@/context/auth-context";
 import { getCachedProfile, getSyncIssue, type CachedProfile, type SyncIssue } from "@/lib/db";
 import { refreshProfile, runSaleSync } from "@/lib/sync";
-import { colors, fonts, radius, spacing } from "@/constants/theme";
+import { colors } from "@/constants/theme";
+import { Label, ScreenHeader, StatusPill } from "@/components/pulse";
 
 function initialsOf(name: string): string {
   return name
@@ -66,179 +67,81 @@ export default function ProfileScreen() {
   const showEmail = !!email && email !== fullName;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <View style={styles.avatar}>
+    <View className="flex-1 bg-background">
+      <ScreenHeader title="Profile" subtitle="Account and sync" topInset={insets.top} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
+        <View className="flex-row items-center gap-3.5 rounded-card border border-line bg-surface p-4">
+          <View className="h-14 w-14 items-center justify-center rounded-full bg-brand">
             {loading && !profile ? (
-              <ActivityIndicator color={colors.onPrimary} />
+              <ActivityIndicator color={colors.brandInk} />
             ) : (
-              <Text style={styles.avatarText}>{initialsOf(fullName || "?")}</Text>
+              <Text className="font-sans-semibold text-xl text-brand-ink">{initialsOf(fullName || "?")}</Text>
             )}
           </View>
-          <Text style={styles.name}>{fullName}</Text>
-          {showEmail && <Text style={styles.email}>{email}</Text>}
-          {profile && (
-            <View style={styles.rolePill}>
-              <Text style={styles.rolePillText}>{profile.role === "admin" ? "Admin" : "Seller"}</Text>
-            </View>
-          )}
+          <View className="flex-1">
+            <Text className="font-sans-semibold text-[17px] text-ink" numberOfLines={1}>
+              {fullName}
+            </Text>
+            {showEmail && (
+              <Text className="mt-0.5 font-sans text-[13px] text-ink-soft" numberOfLines={1}>
+                {email}
+              </Text>
+            )}
+          </View>
+          {profile && <StatusPill label={profile.role === "admin" ? "Admin" : "Seller"} tone="flat" />}
         </View>
 
         {profile && (
-          <View style={styles.card}>
-            <Text style={styles.cardLabel}>Shop</Text>
-            <Text style={styles.cardTitle}>{profile.shop.businessName}</Text>
-            <View style={styles.cardRow}>
-              <Text style={styles.cardRowLabel}>TIN</Text>
-              <Text style={styles.cardRowValue}>{profile.shop.tin ?? "—"}</Text>
+          <View className="rounded-card border border-line bg-surface px-4 pb-1.5 pt-4">
+            <Label>Shop</Label>
+            <Text className="mb-3 mt-2 font-sans-semibold text-[15px] text-ink">{profile.shop.businessName}</Text>
+            <View className="flex-row justify-between border-t border-line py-2.5">
+              <Text className="font-sans text-[13px] text-ink-soft">TIN</Text>
+              <Text className="font-mono text-[13px] text-ink">{profile.shop.tin ?? "—"}</Text>
             </View>
-            <View style={styles.cardRow}>
-              <Text style={styles.cardRowLabel}>VAT rate</Text>
-              <Text style={styles.cardRowValue}>{(profile.shop.vatRate * 100).toFixed(0)}%</Text>
+            <View className="flex-row justify-between border-t border-line py-2.5">
+              <Text className="font-sans text-[13px] text-ink-soft">VAT rate</Text>
+              <Text className="font-mono text-[13px] text-ink">{(profile.shop.vatRate * 100).toFixed(0)}%</Text>
             </View>
           </View>
         )}
 
-        <View style={styles.card}>
-          <Text style={styles.cardLabel}>Sync</Text>
+        <View className="gap-3 rounded-card border border-line bg-surface p-4">
+          <Label>Sync</Label>
           {issue ? (
-            <View style={styles.issueBanner}>
-              <Ionicons name="warning-outline" size={16} color={colors.danger} />
-              <Text style={styles.issueText}>{issue.message}</Text>
+            <View className="flex-row items-center gap-2 rounded-tile bg-critical-bg px-3 py-2.5">
+              <Ionicons name="warning-outline" size={16} color={colors.critical} />
+              <Text className="flex-1 font-sans text-[13px] text-critical">{issue.message}</Text>
             </View>
           ) : (
-            <View style={styles.okBanner}>
-              <Ionicons name="checkmark-circle-outline" size={16} color={colors.success} />
-              <Text style={styles.okText}>Nothing pending.</Text>
+            <View className="flex-row items-center gap-2 rounded-tile bg-good-bg px-3 py-2.5">
+              <Ionicons name="checkmark-circle-outline" size={16} color={colors.good} />
+              <Text className="flex-1 font-sans text-[13px] text-good">Nothing pending</Text>
             </View>
           )}
           <Pressable
-            style={[styles.syncButton, syncing && styles.syncButtonDisabled]}
             onPress={handleSyncNow}
             disabled={syncing}
+            className={`h-11 flex-row items-center justify-center gap-2 rounded-full border border-line bg-surface-2 ${
+              syncing ? "opacity-50" : ""
+            }`}
           >
-            <Ionicons name="sync-outline" size={16} color={colors.text} />
-            <Text style={styles.syncButtonText}>{syncing ? "Syncing…" : "Sync now"}</Text>
+            <Ionicons name="sync-outline" size={16} color={colors.ink} />
+            <Text className="font-sans-semibold text-sm text-ink">{syncing ? "Syncing…" : "Sync now"}</Text>
           </Pressable>
         </View>
-      </ScrollView>
 
-      {/* No extra insets.bottom — the Tabs navigator already reserves safe-area space below its bar. */}
-      <View style={styles.footer}>
-        <Pressable style={styles.button} onPress={handleSignOut}>
-          <Text style={styles.buttonText}>Sign out</Text>
+        <Pressable
+          onPress={handleSignOut}
+          className="mt-1 h-12 flex-row items-center justify-center gap-2 rounded-full bg-critical-bg"
+        >
+          <Ionicons name="log-out-outline" size={16} color={colors.critical} />
+          <Text className="font-sans-semibold text-[15px] text-critical">Sign out</Text>
         </Pressable>
-        <Text style={styles.version}>VatFlow v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
-      </View>
+        <Text className="mt-1 text-center font-sans text-xs text-ink-soft">
+          VatFlow v{Constants.expoConfig?.version ?? "1.0.0"}
+        </Text>
+      </ScrollView>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  scroll: { flex: 1 },
-  content: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
-  footer: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    gap: spacing.sm,
-  },
-  header: { alignItems: "center", marginBottom: spacing.sm },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing.sm,
-  },
-  avatarText: { color: colors.onPrimary, fontSize: 22, fontFamily: fonts.headingSemibold },
-  name: { fontSize: 18, color: colors.text, fontFamily: fonts.heading },
-  email: { fontSize: 13, color: colors.textMuted, marginTop: 2, fontFamily: fonts.body },
-  rolePill: {
-    marginTop: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  rolePillText: {
-    fontSize: 11,
-    color: colors.textMuted,
-    textTransform: "uppercase",
-    fontFamily: fonts.bodyBold,
-  },
-  card: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  cardLabel: {
-    fontSize: 11,
-    color: colors.textFaint,
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
-    marginBottom: spacing.xs,
-    fontFamily: fonts.bodyBold,
-  },
-  cardTitle: { fontSize: 15, color: colors.text, marginBottom: spacing.sm, fontFamily: fonts.bodyBold },
-  cardRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 6,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  cardRowLabel: { fontSize: 13, color: colors.textMuted, fontFamily: fonts.body },
-  cardRowValue: { fontSize: 13, color: colors.text, fontFamily: fonts.mono },
-  issueBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.dangerSoft,
-    borderRadius: radius.sm,
-    padding: 10,
-    marginBottom: spacing.sm,
-  },
-  issueText: { color: colors.danger, fontSize: 12, flex: 1, fontFamily: fonts.body },
-  okBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.successSoft,
-    borderRadius: radius.sm,
-    padding: 10,
-    marginBottom: spacing.sm,
-  },
-  okText: { color: colors.success, fontSize: 12, flex: 1, fontFamily: fonts.body },
-  syncButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.md,
-    paddingVertical: 12,
-  },
-  syncButtonDisabled: { opacity: 0.5 },
-  syncButtonText: { color: colors.text, fontSize: 14, fontFamily: fonts.bodyBold },
-  button: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  buttonText: { color: colors.danger, fontSize: 15, fontFamily: fonts.bodyBold },
-  version: { textAlign: "center", fontSize: 12, color: colors.textFaint, marginTop: spacing.sm, fontFamily: fonts.body },
-});

@@ -9,6 +9,7 @@ import { resubmitSale, runSaleSync } from "@/lib/sync";
 import { calcLine, lineTotal } from "@/lib/vat";
 import { colors } from "@/constants/theme";
 import { useCart } from "@/context/cart-context";
+import { IconTile, Label, ScreenHeader, Stepper, money } from "@/components/pulse";
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -105,56 +106,74 @@ export default function SaleReviewScreen() {
     }
   }
 
+  const inputClass = "h-11 rounded-tile border border-line bg-background px-3 font-sans text-sm text-ink";
+
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="flex-row items-center gap-3 border-b border-line bg-surface px-5 pb-4 pt-5">
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Ionicons name="arrow-back" size={22} color={colors.text} />
-        </Pressable>
-        <Text className="text-xl font-heading text-ink">{editing ? "Fix receipt" : "Review sale"}</Text>
-      </View>
+    <View className="flex-1 bg-background">
+      <ScreenHeader
+        title={editing ? "Fix receipt" : "Review sale"}
+        subtitle={
+          editing
+            ? "Number stays the same"
+            : `${cart.length} ${cart.length === 1 ? "item" : "items"} · VAT ${(vatRate * 100).toFixed(0)}%`
+        }
+        left={<IconTile icon="arrow-back" label="Back" onPress={() => router.back()} />}
+        topInset={insets.top}
+      />
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView className="flex-1 px-5" keyboardShouldPersistTaps="handled">
-          {editing && (
-            <Text className="mt-4 font-sans text-[13px] text-ink-soft">
-              Correct the details the admin flagged, then resubmit. The receipt number stays the same.
-            </Text>
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20, gap: 12 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {editing?.reviewNote && (
+            <View className="flex-row items-start gap-2.5 rounded-row bg-critical-bg px-3.5 py-3">
+              <Ionicons name="warning-outline" size={18} color={colors.critical} />
+              <Text className="flex-1 font-sans text-[13px] leading-[19px] text-critical">
+                <Text className="font-sans-semibold">Admin: </Text>
+                {editing.reviewNote}
+              </Text>
+            </View>
           )}
-          <View className="mt-4 flex-row items-center gap-2.5 rounded-xl border border-line bg-background px-3.5 h-[50px]">
-            <Ionicons name={editing ? "lock-closed-outline" : "receipt-outline"} size={18} color={colors.textFaint} />
-            <TextInput
-              className={`flex-1 font-sans text-base ${editing ? "text-ink-soft" : "text-ink"}`}
-              placeholder="VAT receipt number"
-              placeholderTextColor={colors.textFaint}
-              value={receiptNumber}
-              onChangeText={setReceiptNumber}
-              editable={!editing}
-              autoCapitalize="none"
-            />
+
+          <View className="gap-2">
+            <Label>Receipt number</Label>
+            <View className="h-[50px] flex-row items-center gap-2.5 rounded-row border border-line bg-surface px-3.5">
+              <Ionicons name={editing ? "lock-closed-outline" : "receipt-outline"} size={18} color={colors.inkFaint} />
+              <TextInput
+                className={`flex-1 font-mono text-base ${editing ? "text-ink-soft" : "text-ink"}`}
+                placeholder="VAT receipt number"
+                placeholderTextColor={colors.inkFaint}
+                value={receiptNumber}
+                onChangeText={setReceiptNumber}
+                editable={!editing}
+                autoCapitalize="none"
+              />
+            </View>
           </View>
 
-          <Text className="mb-1 mt-5 text-lg font-heading text-ink">Items sold</Text>
-          <View className="mb-1">
+          <View className="rounded-card border border-line bg-surface px-4 pt-1">
+            <View className="flex-row items-center justify-between pb-1 pt-3">
+              <Text className="font-sans-semibold text-[15px] text-ink">Items</Text>
+              {cart.length > 0 && <Text className="font-sans text-xs text-ink-soft">Tap a number to type it</Text>}
+            </View>
             {cart.map((line, index) => (
               <View key={line.productId ?? line.description}>
-                {index > 0 && <View className="h-[1px] bg-line" />}
+                {index > 0 && <View className="h-px bg-line" />}
                 <View className="gap-2 py-3">
                   <View className="flex-row items-center gap-3">
                     <TextInput
-                      className="flex-1 font-sans-semibold text-[15px] text-ink"
+                      className="flex-1 font-sans-medium text-[15px] text-ink"
                       value={line.description}
                       onChangeText={(text) => updateLineDescription(line.productId!, text)}
                       placeholder="Name on receipt"
-                      placeholderTextColor={colors.textFaint}
+                      placeholderTextColor={colors.inkFaint}
                     />
-                    <View className="flex-row items-center gap-2.5">
-                      <Pressable
-                        onPress={() => changeQuantity(line.productId!, -1)}
-                        className="h-7 w-7 items-center justify-center rounded-md border border-line bg-background"
-                      >
-                        <Ionicons name="remove" size={16} color={colors.text} />
-                      </Pressable>
+                    <Stepper
+                      onMinus={() => changeQuantity(line.productId!, -1)}
+                      onPlus={() => changeQuantity(line.productId!, 1)}
+                    >
                       {editingQtyId === line.productId ? (
                         <TextInput
                           key={`qty-edit-${line.productId}`}
@@ -162,7 +181,7 @@ export default function SaleReviewScreen() {
                           selectTextOnFocus
                           keyboardType="decimal-pad"
                           defaultValue={String(line.quantity)}
-                          className="min-w-10 rounded-md border border-line bg-background px-1 py-0.5 text-center font-mono-semibold text-sm text-ink"
+                          className="min-w-12 rounded-lg bg-background px-1 py-0.5 text-center font-mono-semibold text-sm text-ink"
                           onEndEditing={(e) => {
                             commitLineQuantity(line.productId!, e.nativeEvent.text);
                             setEditingQtyId(null);
@@ -173,91 +192,95 @@ export default function SaleReviewScreen() {
                           }}
                         />
                       ) : (
-                        <Pressable onPress={() => setEditingQtyId(line.productId!)}>
-                          <Text className="min-w-5 text-center font-mono-semibold text-sm text-ink">
-                            {line.quantity}
-                          </Text>
+                        <Pressable onPress={() => setEditingQtyId(line.productId!)} hitSlop={6}>
+                          <Text className="min-w-7 text-center font-mono-semibold text-sm text-ink">{line.quantity}</Text>
                         </Pressable>
                       )}
-                      <Pressable
-                        onPress={() => changeQuantity(line.productId!, 1)}
-                        className="h-7 w-7 items-center justify-center rounded-md border border-line bg-background"
-                      >
-                        <Ionicons name="add" size={16} color={colors.text} />
-                      </Pressable>
-                    </View>
+                    </Stepper>
                   </View>
                   <View className="flex-row items-center gap-2">
                     <Text className="font-mono text-xs text-ink-soft">{line.unitShortCode ?? "—"} ·</Text>
                     <TextInput
                       key={line.productId}
-                      className="w-20 rounded-md border border-line bg-background px-2 py-1 font-mono text-xs text-ink"
+                      className="h-[30px] w-[88px] rounded-lg border border-line bg-background px-2 py-0 font-mono text-xs text-ink"
                       defaultValue={String(line.unitPrice)}
                       onEndEditing={(e) => updateLinePrice(line.productId!, e.nativeEvent.text)}
                       keyboardType="decimal-pad"
                     />
-                    <Text className="font-mono text-xs text-ink-soft">
-                      each · {lineTotal(line.quantity, line.unitPrice).toFixed(2)} total
+                    <Text className="font-sans text-xs text-ink-soft">each</Text>
+                    <Text className="ml-auto font-mono text-[13px] text-ink">
+                      {money(lineTotal(line.quantity, line.unitPrice))}
                     </Text>
                   </View>
                 </View>
               </View>
             ))}
-            {cart.length === 0 && (
-              <Text className="py-6 font-sans text-[13px] text-ink-faint">Cart is empty.</Text>
-            )}
+            {cart.length === 0 && <Text className="pb-5 pt-3 font-sans text-[13px] text-ink-soft">Cart is empty.</Text>}
           </View>
 
-          <Pressable onPress={() => setShowBuyer((v) => !v)} className="py-2">
-            <Text className="font-sans-semibold text-[13px] text-ink-soft underline">
-              {showBuyer ? "Hide buyer details" : "Add buyer details (optional)"}
-            </Text>
-          </Pressable>
-          {showBuyer && (
-            <View className="gap-2 pb-2">
+          {showBuyer ? (
+            <View className="gap-2.5 rounded-card border border-line bg-surface px-4 pb-4 pt-3.5">
+              <View className="flex-row items-center justify-between">
+                <Text className="font-sans-semibold text-[15px] text-ink">Buyer</Text>
+                <Pressable onPress={() => setShowBuyer(false)} hitSlop={10}>
+                  <Text className="font-sans text-[13px] text-ink-soft">Hide</Text>
+                </Pressable>
+              </View>
               <TextInput
-                className="rounded-lg border border-line bg-background px-3 py-2.5 font-sans text-sm text-ink"
+                className={inputClass}
                 placeholder="Buyer name"
-                placeholderTextColor={colors.textFaint}
+                placeholderTextColor={colors.inkFaint}
                 value={buyerName}
                 onChangeText={setBuyerName}
               />
               <TextInput
-                className="rounded-lg border border-line bg-background px-3 py-2.5 font-sans text-sm text-ink"
+                className={inputClass}
                 placeholder="Buyer TIN"
-                placeholderTextColor={colors.textFaint}
+                placeholderTextColor={colors.inkFaint}
                 value={buyerTin}
                 onChangeText={setBuyerTin}
                 autoCapitalize="none"
                 keyboardType="number-pad"
               />
             </View>
+          ) : (
+            <Pressable
+              onPress={() => setShowBuyer(true)}
+              className="h-10 flex-row items-center gap-1.5 self-start rounded-full border border-line bg-surface px-3.5"
+            >
+              <Ionicons name="add" size={16} color={colors.inkSoft} />
+              <Text className="font-sans-medium text-[13px] text-ink-soft">
+                {buyerName || buyerTin ? "Buyer details" : "Add buyer (optional)"}
+              </Text>
+            </Pressable>
           )}
 
-          <View className="gap-1 border-t border-line pb-5 pt-2.5">
-            <View className="flex-row justify-between">
-              <Text className="font-sans text-[13px] text-ink-soft">Net</Text>
-              <Text className="font-mono text-[13px] text-ink">{totals.net.toFixed(2)}</Text>
+          <View className="rounded-card border border-line bg-surface p-4">
+            <Label>Total</Label>
+            <Text className="mt-2.5 font-sans-semibold text-[30px] leading-[34px] tracking-[-0.6px] text-ink">
+              {money(totals.gross)}
+              <Text className="font-sans-medium text-sm tracking-[0px] text-ink-soft"> ETB</Text>
+            </Text>
+            <View className="mb-2.5 mt-3.5 h-px bg-line" />
+            <View className="flex-row justify-between py-0.5">
+              <Text className="font-sans text-[13px] text-ink-soft">Before VAT</Text>
+              <Text className="font-mono text-[13px] text-ink">{money(totals.net)}</Text>
             </View>
-            <View className="flex-row justify-between">
-              <Text className="font-sans text-[13px] text-ink-soft">VAT ({(vatRate * 100).toFixed(0)}%)</Text>
-              <Text className="font-mono text-[13px] text-ink">{totals.vat.toFixed(2)}</Text>
-            </View>
-            <View className="mt-1 flex-row justify-between border-t border-line pt-2.5">
-              <Text className="font-sans text-sm text-ink-soft">Total</Text>
-              <Text className="font-mono-semibold text-lg text-ink">{totals.gross.toFixed(2)}</Text>
+            <View className="flex-row justify-between py-0.5">
+              <Text className="font-sans text-[13px] text-ink-soft">VAT {(vatRate * 100).toFixed(0)}%</Text>
+              <Text className="font-mono text-[13px] text-ink">{money(totals.vat)}</Text>
             </View>
           </View>
         </ScrollView>
 
-        <View className="border-t border-line bg-surface px-5 py-3" style={{ paddingBottom: insets.bottom + 12 }}>
+        <View className="border-t border-line bg-background px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
           <Pressable
             onPress={confirmSave}
             disabled={submitting}
-            className={`items-center rounded-xl bg-brand py-4 ${submitting ? "opacity-50" : ""}`}
+            className={`h-[52px] items-center justify-center rounded-full bg-brand ${submitting ? "opacity-50" : ""}`}
           >
-            <Text className="font-sans-bold text-base text-brand-ink">
-              {submitting ? "Saving..." : editing ? "Resubmit for review" : "Save sale"}
+            <Text className="font-sans-semibold text-[15px] text-brand-ink">
+              {submitting ? "Saving…" : editing ? "Resubmit for review" : "Save sale"}
             </Text>
           </Pressable>
         </View>

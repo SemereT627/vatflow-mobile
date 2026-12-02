@@ -1,41 +1,36 @@
-// Mirrors vatflow-web's dark ledger theme (src/app/globals.css) — same hex
-// values, same roles, so the two apps read as one product.
+// vatflow-web's "Pulse" dark tokens (src/app/globals.css): near-black page,
+// #141414 cards, lime as the only accent. Same names as the web, so the two
+// apps read as one product. Keep tailwind.config.js in step.
 export const colors = {
-  background: "#0f1613",
-  surface: "#171f1b",
-  surfaceAlt: "#1e2723",
-  border: "#2a332d",
-  text: "#edeae0",
-  textMuted: "#9ca79e",
-  textFaint: "#6b756e",
-  primary: "#2aa57f",
-  onPrimary: "#08130f",
-  accent: "#e0a648",
-  onAccent: "#241505",
-  danger: "#e5584a",
-  dangerSoft: "#3a1712",
-  success: "#3fbe55",
-  successSoft: "#173622",
-  warning: "#d9a441",
-  warningSoft: "#3a2e12",
+  background: "#0d0d0f",
+  surface: "#141414",
+  surface2: "#1b1b1a",
+  line: "rgba(255,255,255,0.07)",
+  ink: "#f4f4f2",
+  inkSoft: "#9d9d9a",
+  inkFaint: "#6a6a67",
+  brand: "#9cea36",
+  brandInk: "#0e1802",
+  /** Lime at 15%: the web's active rail tile. */
+  brandTint: "rgba(156,234,54,0.15)",
+  good: "#9cea36",
+  goodBg: "#262d14",
+  warn: "#d9a441",
+  warnBg: "#3a2e12",
+  critical: "#e5584a",
+  criticalBg: "#321b15",
 };
 
-export const spacing = { xs: 6, sm: 10, md: 14, lg: 20, xl: 28, xxl: 40 };
-export const radius = { sm: 6, md: 10, lg: 16 };
+export const radius = { tile: 12, row: 14, card: 16, pill: 999 };
 
-// Same type system as vatflow-web (and Kiln): Inter for text and headings,
-// Geist Mono for data. These strings are the exact @expo-google-fonts export
-// names loaded in app/_layout.tsx — React Native has no font-weight synthesis
-// for custom fonts, so each weight is its own family.
+// Lexend for text, Geist Mono for amounts — same as vatflow-web. These are the
+// @expo-google-fonts export names loaded in app/_layout.tsx; each weight is its
+// own family, so never pair them with fontWeight.
 export const fonts = {
-  headingSemibold: "Inter_600SemiBold",
-  heading: "Inter_700Bold",
-  headingExtrabold: "Inter_800ExtraBold",
-  body: "Inter_400Regular",
-  bodyMedium: "Inter_500Medium",
-  bodySemibold: "Inter_600SemiBold",
-  bodyBold: "Inter_700Bold",
-  bodyExtrabold: "Inter_800ExtraBold",
+  regular: "Lexend_400Regular",
+  medium: "Lexend_500Medium",
+  semibold: "Lexend_600SemiBold",
+  bold: "Lexend_700Bold",
   mono: "GeistMono_500Medium",
   monoSemibold: "GeistMono_600SemiBold",
 };
