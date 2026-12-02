@@ -14,7 +14,7 @@ import { Redirect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/auth-context";
-import { colors, fonts, radius, spacing } from "@/constants/theme";
+import { colors, fonts, radius } from "@/constants/theme";
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -43,18 +43,20 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.brand}>
-        <Image source={require("@/assets/mark.png")} style={styles.brandMark} resizeMode="contain" />
+        <View style={styles.markTile}>
+          <Image source={require("@/assets/mark.png")} style={styles.brandMark} resizeMode="contain" />
+        </View>
         <Text style={styles.title}>VatFlow</Text>
-        <Text style={styles.subtitle}>Sign in to record sales.</Text>
+        <Text style={styles.subtitle}>Ledger & VAT desk</Text>
       </View>
 
       <View style={styles.form}>
         <View style={styles.inputWrap}>
-          <Ionicons name="mail-outline" size={18} color={colors.textFaint} />
+          <Ionicons name="mail-outline" size={18} color={colors.inkFaint} />
           <TextInput
             style={styles.input}
             placeholder="Email"
-            placeholderTextColor={colors.textFaint}
+            placeholderTextColor={colors.inkFaint}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
@@ -64,27 +66,27 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.inputWrap}>
-          <Ionicons name="lock-closed-outline" size={18} color={colors.textFaint} />
+          <Ionicons name="lock-closed-outline" size={18} color={colors.inkFaint} />
           <TextInput
             style={styles.input}
             placeholder="Password"
-            placeholderTextColor={colors.textFaint}
+            placeholderTextColor={colors.inkFaint}
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
           />
-          <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={8}>
-            <Ionicons
-              name={showPassword ? "eye-off-outline" : "eye-outline"}
-              size={18}
-              color={colors.textFaint}
-            />
+          <Pressable
+            onPress={() => setShowPassword((v) => !v)}
+            hitSlop={8}
+            accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+          >
+            <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={18} color={colors.inkFaint} />
           </Pressable>
         </View>
 
         {error && (
           <View style={styles.errorBanner}>
-            <Ionicons name="alert-circle" size={16} color={colors.danger} />
+            <Ionicons name="alert-circle" size={16} color={colors.critical} />
             <Text style={styles.error}>{error}</Text>
           </View>
         )}
@@ -94,11 +96,7 @@ export default function LoginScreen() {
           onPress={handleSubmit}
           disabled={submitting || !email || !password}
         >
-          {submitting ? (
-            <ActivityIndicator color={colors.onPrimary} />
-          ) : (
-            <Text style={styles.buttonText}>Sign In</Text>
-          )}
+          {submitting ? <ActivityIndicator color={colors.brandInk} /> : <Text style={styles.buttonText}>Sign in</Text>}
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -106,49 +104,52 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  container: { flex: 1, justifyContent: "center", paddingHorizontal: 28, backgroundColor: colors.background },
+  brand: { alignItems: "center", marginBottom: 36 },
+  markTile: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface2,
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: spacing.xl,
-    backgroundColor: colors.background,
+    marginBottom: 18,
   },
-  brand: { alignItems: "center", marginBottom: spacing.xxl },
-  brandMark: {
-    width: 56,
-    height: 56,
-    marginBottom: spacing.lg,
-  },
-  title: { fontSize: 24, color: colors.text, fontFamily: fonts.heading },
-  subtitle: { fontSize: 14, color: colors.textMuted, marginTop: 4, fontFamily: fonts.body },
-  form: { gap: spacing.md },
+  brandMark: { width: 40, height: 40 },
+  title: { fontSize: 26, color: colors.ink, fontFamily: fonts.semibold, letterSpacing: -0.5 },
+  subtitle: { fontSize: 14, color: colors.inkSoft, marginTop: 4, fontFamily: fonts.regular },
+  form: { gap: 12 },
   inputWrap: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.line,
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.row,
     paddingHorizontal: 14,
-    height: 50,
+    height: 52,
   },
-  input: { flex: 1, fontSize: 16, color: colors.text, height: "100%", fontFamily: fonts.body },
+  input: { flex: 1, fontSize: 16, color: colors.ink, height: "100%", fontFamily: fonts.regular },
   errorBanner: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: colors.dangerSoft,
-    borderRadius: radius.md,
-    padding: 10,
+    backgroundColor: colors.criticalBg,
+    borderRadius: radius.row,
+    padding: 12,
   },
-  error: { color: colors.danger, fontSize: 13, flex: 1, fontFamily: fonts.body },
+  error: { color: colors.critical, fontSize: 13, flex: 1, fontFamily: fonts.regular },
   button: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.md,
-    paddingVertical: 15,
+    backgroundColor: colors.brand,
+    borderRadius: radius.pill,
+    height: 52,
     alignItems: "center",
-    marginTop: spacing.xs,
+    justifyContent: "center",
+    marginTop: 6,
   },
   buttonDisabled: { opacity: 0.5 },
-  buttonText: { color: colors.onPrimary, fontSize: 16, fontFamily: fonts.bodyBold },
+  buttonText: { color: colors.brandInk, fontSize: 16, fontFamily: fonts.semibold },
 });

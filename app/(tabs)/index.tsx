@@ -4,9 +4,11 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { refreshCatalog } from "@/lib/sync";
-import { type CachedProduct } from "@/lib/db";
+import { getCachedProfile, type CachedProduct } from "@/lib/db";
+import { calcLine } from "@/lib/vat";
 import { colors } from "@/constants/theme";
 import { useCart } from "@/context/cart-context";
+import { Label, ScreenHeader, Stepper, money } from "@/components/pulse";
 
 function initialOf(name: string): string {
   return name.trim().charAt(0).toUpperCase() || "?";
@@ -16,69 +18,67 @@ export default function NewSaleScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [products, setProducts] = useState<CachedProduct[]>([]);
-  const { cart, addProduct, changeQuantity, quantityInCart } = useCart();
+  const [shopName, setShopName] = useState<string | null>(null);
+  const { cart, vatRate, addProduct, changeQuantity, quantityInCart } = useCart();
 
   useEffect(() => {
     refreshCatalog().then(setProducts);
+    getCachedProfile().then((p) => setShopName(p?.shop.businessName ?? null));
   }, []);
 
+  const total = cart.reduce((sum, line) => sum + calcLine(line.quantity, line.unitPrice, vatRate).valueAfterVat, 0);
+
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <View className="border-b border-line bg-surface px-5 pb-4 pt-5">
-        <Text className="text-xl font-heading text-ink">Record a sale</Text>
-      </View>
+    <View className="flex-1 bg-background">
+      <ScreenHeader title="New sale" subtitle={shopName} topInset={insets.top} />
 
       <FlatList
         data={products}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingBottom: 96 }}
-        ListHeaderComponent={
-          <Text className="px-5 pb-2 pt-4 text-[13px] font-sans-semibold text-ink-soft">Tap an item to add it</Text>
-        }
-        ItemSeparatorComponent={() => <View className="h-[1px] bg-line ml-[68px]" />}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: cart.length > 0 ? 88 : 16, gap: 8 }}
+        ListHeaderComponent={<Label style={{ marginTop: 4, marginBottom: 2 }}>Tap an item to add</Label>}
         renderItem={({ item }) => {
           const qty = quantityInCart(item.id);
           return (
             <Pressable
               onPress={() => addProduct(item)}
-              className="flex-row items-center gap-3 px-5 py-3.5 active:bg-surface-alt"
+              className="flex-row items-center gap-3 rounded-row border border-line bg-surface px-3 py-2.5 active:bg-surface-2"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-full bg-surface-alt">
-                <Text className="text-base font-heading-semibold text-ink-soft">{initialOf(item.name)}</Text>
-              </View>
-              <View className="flex-1">
-                <Text className="text-[15px] font-sans-semibold text-ink">{item.name}</Text>
-                <Text className="mt-0.5 font-mono text-xs text-ink-soft">
-                  {item.unitPriceBeforeVat.toFixed(2)} / {item.unitShortCode}
+              <View
+                className={`h-10 w-10 items-center justify-center rounded-tile border ${
+                  qty > 0 ? "border-transparent bg-brand-tint" : "border-line bg-surface-2"
+                }`}
+              >
+                <Text className={`font-sans-semibold text-[15px] ${qty > 0 ? "text-brand" : "text-ink-soft"}`}>
+                  {initialOf(item.name)}
                 </Text>
               </View>
-              {qty > 0 && (
+              <View className="flex-1">
+                <Text className="font-sans-medium text-[15px] text-ink">{item.name}</Text>
+                <Text className="mt-0.5 font-mono text-xs text-ink-soft">
+                  {money(item.unitPriceBeforeVat)} / {item.unitShortCode}
+                </Text>
+              </View>
+              {qty > 0 ? (
+                <Stepper onMinus={() => changeQuantity(item.id, -1)} onPlus={() => addProduct(item)}>
+                  <Text className="min-w-7 text-center font-mono-semibold text-sm text-ink">{qty}</Text>
+                </Stepper>
+              ) : (
                 <Pressable
-                  onPress={() => changeQuantity(item.id, -1)}
+                  onPress={() => addProduct(item)}
                   hitSlop={8}
-                  className="h-8 w-8 items-center justify-center rounded-full border border-line bg-background"
+                  accessibilityLabel={`Add ${item.name}`}
+                  className="h-[34px] w-[34px] items-center justify-center rounded-full bg-brand"
                 >
-                  <Ionicons name="remove" size={18} color={colors.text} />
+                  <Ionicons name="add" size={18} color={colors.brandInk} />
                 </Pressable>
               )}
-              {qty > 0 && (
-                <View className="h-6 min-w-[24px] items-center justify-center rounded-full bg-brand px-1.5">
-                  <Text className="font-sans-bold text-xs text-brand-ink">{qty}</Text>
-                </View>
-              )}
-              <Pressable
-                onPress={() => addProduct(item)}
-                hitSlop={8}
-                className="h-8 w-8 items-center justify-center rounded-full bg-brand"
-              >
-                <Ionicons name="add" size={18} color={colors.onPrimary} />
-              </Pressable>
             </Pressable>
           );
         }}
         ListEmptyComponent={
-          <Text className="px-5 py-6 font-sans text-[13px] text-ink-faint">
-            No products cached yet. Connect once to load the catalog.
+          <Text className="py-6 font-sans text-[13px] text-ink-soft">
+            No products yet. Connect once to load the catalog.
           </Text>
         }
       />
@@ -86,14 +86,17 @@ export default function NewSaleScreen() {
       {cart.length > 0 && (
         <Pressable
           onPress={() => router.push("/sale-review")}
-          className="absolute flex-row items-center gap-2 rounded-full bg-brand px-5 py-4 shadow-lg"
-          style={{ right: 20, bottom: insets.bottom + 20 }}
+          className="absolute bottom-3 left-4 right-4 h-14 flex-row items-center gap-3 rounded-full bg-brand px-2"
+          style={{ elevation: 10, shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}
         >
-          <View className="h-6 min-w-[24px] items-center justify-center rounded-full bg-black/15 px-1.5">
-            <Text className="font-sans-bold text-xs text-brand-ink">{cart.length}</Text>
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-ink">
+            <Text className="font-mono-semibold text-[15px] text-brand">{cart.length}</Text>
           </View>
-          <Text className="font-sans-bold text-[15px] text-brand-ink">Review sale</Text>
-          <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
+          <Text className="flex-1 font-sans-semibold text-[15px] text-brand-ink">Review sale</Text>
+          <Text className="font-mono-semibold text-[15px] text-brand-ink">{money(total)}</Text>
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-black/10">
+            <Ionicons name="arrow-forward" size={18} color={colors.brandInk} />
+          </View>
         </Pressable>
       )}
     </View>

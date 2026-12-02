@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { View, Text, StyleSheet, FlatList, RefreshControl, Pressable, Alert } from "react-native";
+import { View, Text, FlatList, RefreshControl, Pressable, Alert } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,27 +7,51 @@ import { getAllSales, discardSale, getSyncIssue, type PendingSale, type SyncIssu
 import { refreshReviewStatuses, runSaleSync } from "@/lib/sync";
 import { useCart } from "@/context/cart-context";
 import { lineTotal } from "@/lib/vat";
-import { colors, fonts, radius, spacing } from "@/constants/theme";
+import { colors } from "@/constants/theme";
+import { Label, PillTabs, ScreenHeader, StatusPill, money, type Tone } from "@/components/pulse";
 
-type BadgeMeta = { label: string; color: string; bg: string };
+type Badge = { label: string; tone: Tone };
+type Filter = "all" | "pending" | "fix" | "approved";
 
-const STATUS_META: Record<PendingSale["status"], BadgeMeta> = {
-  pending: { label: "Waiting to sync", color: colors.warning, bg: colors.warningSoft },
-  syncing: { label: "Syncing...", color: colors.warning, bg: colors.warningSoft },
-  synced: { label: "Synced", color: colors.success, bg: colors.successSoft },
-  rejected: { label: "Rejected", color: colors.danger, bg: colors.dangerSoft },
+const STATUS_BADGE: Record<PendingSale["status"], Badge> = {
+  pending: { label: "Waiting to sync", tone: "warn" },
+  syncing: { label: "Syncing…", tone: "warn" },
+  synced: { label: "Synced", tone: "good" },
+  rejected: { label: "Rejected", tone: "critical" },
 };
 
 // Once synced, the admin's review is what matters to the seller.
-const REVIEW_META: Record<NonNullable<PendingSale["reviewStatus"]>, BadgeMeta> = {
-  pending: { label: "Pending review", color: colors.warning, bg: colors.warningSoft },
-  approved: { label: "Approved", color: colors.success, bg: colors.successSoft },
-  rejected: { label: "Needs fixing", color: colors.danger, bg: colors.dangerSoft },
+const REVIEW_BADGE: Record<NonNullable<PendingSale["reviewStatus"]>, Badge> = {
+  pending: { label: "Pending review", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  rejected: { label: "Needs fixing", tone: "critical" },
 };
 
-function badgeFor(sale: PendingSale): BadgeMeta {
-  if (sale.status === "synced" && sale.reviewStatus) return REVIEW_META[sale.reviewStatus];
-  return STATUS_META[sale.status];
+function badgeFor(sale: PendingSale): Badge {
+  if (sale.status === "synced" && sale.reviewStatus) return REVIEW_BADGE[sale.reviewStatus];
+  return STATUS_BADGE[sale.status];
+}
+
+function filterOf(sale: PendingSale): Exclude<Filter, "all"> {
+  if (sale.status === "rejected" || (sale.status === "synced" && sale.reviewStatus === "rejected")) return "fix";
+  if (sale.status === "synced" && sale.reviewStatus === "approved") return "approved";
+  return "pending";
+}
+
+function saleTotal(sale: PendingSale): number {
+  return sale.items.reduce((sum, line) => sum + lineTotal(line.quantity, line.unitPrice), 0);
+}
+
+// Same day string new sales are saved with (sale-review.tsx).
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** "Today" or "Mon 1 Dec" for a YYYY-MM-DD sale date. */
+function dayLabel(iso: string): string {
+  if (iso === todayIso()) return "Today";
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
 
 export default function HistoryScreen() {
@@ -37,6 +61,7 @@ export default function HistoryScreen() {
   const [sales, setSales] = useState<PendingSale[]>([]);
   const [issue, setIssue] = useState<SyncIssue | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
 
   const load = useCallback(async () => {
     setSales(await getAllSales());
@@ -78,51 +103,115 @@ export default function HistoryScreen() {
     ]);
   }
 
-  return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <Text style={styles.heading}>Sales queue</Text>
+  // Sales the server refused never became receipts, so they don't count.
+  const today = sales.filter((s) => s.saleDate === todayIso() && s.status !== "rejected");
+  const todayTotal = today.reduce((sum, s) => sum + saleTotal(s), 0);
+  const counts = { pending: 0, fix: 0, approved: 0 };
+  for (const s of sales) counts[filterOf(s)]++;
+  const shown = filter === "all" ? sales : sales.filter((s) => filterOf(s) === filter);
 
-      {issue && (
-        <View style={styles.issueBanner}>
-          <Ionicons name="warning-outline" size={16} color={colors.danger} />
-          <Text style={styles.issueText}>{issue.message}</Text>
-        </View>
-      )}
+  return (
+    <View className="flex-1 bg-background">
+      <ScreenHeader
+        title="History"
+        subtitle={`${sales.length} ${sales.length === 1 ? "receipt" : "receipts"}`}
+        topInset={insets.top}
+      />
 
       <FlatList
-        data={sales}
+        data={shown}
         keyExtractor={(item) => item.clientId}
-        contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
-        ListEmptyComponent={<Text style={styles.emptyText}>No sales recorded yet.</Text>}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 8 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.brand}
+            colors={[colors.brandInk]}
+            progressBackgroundColor={colors.brand}
+          />
+        }
+        ListHeaderComponent={
+          <View className="gap-2.5 pb-0.5">
+            {issue && (
+              <View className="flex-row items-center gap-2 rounded-row bg-critical-bg px-3.5 py-3">
+                <Ionicons name="warning-outline" size={16} color={colors.critical} />
+                <Text className="flex-1 font-sans text-[13px] text-critical">{issue.message}</Text>
+              </View>
+            )}
+
+            <View className="rounded-card border border-line bg-surface px-[18px] pb-[18px] pt-4">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-row items-center gap-2">
+                  <Ionicons name="calendar-outline" size={14} color={colors.inkSoft} />
+                  <Label>Today</Label>
+                </View>
+                <StatusPill label={`${today.length} ${today.length === 1 ? "receipt" : "receipts"}`} tone="flat" />
+              </View>
+              <Text className="mt-3.5 font-sans-semibold text-[30px] leading-[34px] tracking-[-0.6px] text-ink">
+                {money(todayTotal)}
+                <Text className="font-sans-medium text-sm tracking-[0px] text-ink-soft"> ETB</Text>
+              </Text>
+              <Text className="mt-1 font-sans text-xs text-ink-soft">Before VAT</Text>
+            </View>
+
+            <PillTabs
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: "all", label: "All" },
+                { value: "pending", label: "Pending", count: counts.pending, tone: "warn" },
+                { value: "fix", label: "Fix", count: counts.fix, tone: "critical" },
+                { value: "approved", label: "Approved" },
+              ]}
+            />
+          </View>
+        }
+        ListEmptyComponent={
+          <Text className="py-6 text-center font-sans text-[13px] text-ink-soft">
+            {sales.length === 0 ? "No sales recorded yet." : "Nothing here."}
+          </Text>
+        }
         renderItem={({ item }) => {
-          const total = item.items.reduce((sum, line) => sum + lineTotal(line.quantity, line.unitPrice), 0);
-          const meta = badgeFor(item);
+          const badge = badgeFor(item);
           const needsFixing = item.status === "synced" && item.reviewStatus === "rejected";
           return (
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>Receipt #{item.vatReceiptNumber}</Text>
-                <Text style={styles.rowMeta}>{item.saleDate} · {total.toFixed(2)}</Text>
-                {item.status === "rejected" && item.failReason && (
-                  <Text style={styles.rowReason}>{item.failReason}</Text>
-                )}
-                {needsFixing && item.reviewNote && (
-                  <Text style={styles.rowReason}>Admin: {item.reviewNote}</Text>
-                )}
-                {needsFixing && item.serverId && (
-                  <Pressable onPress={() => handleFix(item)} style={styles.fixButton} hitSlop={6}>
-                    <Ionicons name="create-outline" size={14} color={colors.primary} />
-                    <Text style={styles.fixText}>Fix and resubmit</Text>
-                  </Pressable>
-                )}
+            <View className="gap-2 rounded-row border border-line bg-surface px-3.5 py-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="font-mono-semibold text-sm text-ink">#{item.vatReceiptNumber}</Text>
+                <View className="flex-row items-center gap-2">
+                  <StatusPill label={badge.label} tone={badge.tone} />
+                  {item.status === "rejected" && (
+                    <Pressable onPress={() => handleDiscard(item.clientId)} hitSlop={10} accessibilityLabel="Discard">
+                      <Ionicons name="trash-outline" size={16} color={colors.inkSoft} />
+                    </Pressable>
+                  )}
+                </View>
               </View>
-              <View style={[styles.badge, { backgroundColor: meta.bg }]}>
-                <Text style={[styles.badgeText, { color: meta.color }]}>{meta.label}</Text>
+              <View className="flex-row items-center justify-between">
+                <Text className="font-sans text-xs text-ink-soft">
+                  {dayLabel(item.saleDate)} · {item.items.length} {item.items.length === 1 ? "item" : "items"}
+                </Text>
+                <Text className="font-mono text-[13px] text-ink">{money(saleTotal(item))}</Text>
               </View>
-              {item.status === "rejected" && (
-                <Pressable onPress={() => handleDiscard(item.clientId)} style={styles.discardButton}>
-                  <Ionicons name="trash-outline" size={16} color={colors.textFaint} />
+              {item.status === "rejected" && item.failReason && (
+                <Text className="rounded-[10px] bg-critical-bg px-2.5 py-2 font-sans text-xs text-critical">
+                  {item.failReason}
+                </Text>
+              )}
+              {needsFixing && item.reviewNote && (
+                <Text className="rounded-[10px] bg-critical-bg px-2.5 py-2 font-sans text-xs text-critical">
+                  <Text className="font-sans-semibold">Admin: </Text>
+                  {item.reviewNote}
+                </Text>
+              )}
+              {needsFixing && item.serverId && (
+                <Pressable
+                  onPress={() => handleFix(item)}
+                  className="h-[34px] flex-row items-center gap-1.5 self-start rounded-full bg-brand px-3.5"
+                >
+                  <Ionicons name="create-outline" size={14} color={colors.brandInk} />
+                  <Text className="font-sans-semibold text-[13px] text-brand-ink">Fix and resubmit</Text>
                 </Pressable>
               )}
             </View>
@@ -132,44 +221,3 @@ export default function HistoryScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  heading: {
-    fontSize: 20,
-    fontFamily: fonts.heading,
-    color: colors.text,
-    padding: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.sm,
-  },
-  issueBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.dangerSoft,
-    marginHorizontal: spacing.lg,
-    borderRadius: radius.md,
-    padding: 10,
-    marginBottom: spacing.sm,
-  },
-  issueText: { color: colors.danger, fontSize: 12, flex: 1, fontFamily: fonts.body },
-  listContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
-  emptyText: { fontSize: 13, color: colors.textFaint, marginTop: spacing.lg, fontFamily: fonts.body },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingVertical: spacing.md,
-  },
-  rowTitle: { fontSize: 14, color: colors.text, fontFamily: fonts.bodySemibold },
-  rowMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2, fontFamily: fonts.mono },
-  rowReason: { fontSize: 11, color: colors.danger, marginTop: 2, fontFamily: fonts.body },
-  badge: { borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 4 },
-  badgeText: { fontSize: 11, fontFamily: fonts.bodyBold },
-  discardButton: { padding: 6 },
-  fixButton: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6, alignSelf: "flex-start" },
-  fixText: { fontSize: 13, color: colors.primary, fontFamily: fonts.bodySemibold },
-});
