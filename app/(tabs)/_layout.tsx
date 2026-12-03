@@ -120,11 +120,15 @@ function TabItem({
     >
       <Animated.View style={[styles.layer, { opacity: Animated.subtract(1, fade) }]}>
         <Ionicons name={tab.icon} size={22} color={colors.inkSoft} />
-        <Text style={[styles.label, { color: colors.inkSoft }]}>{tab.label}</Text>
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.label, { color: colors.inkSoft }]}>
+          {tab.label}
+        </Text>
       </Animated.View>
       <Animated.View style={[styles.layer, StyleSheet.absoluteFill, { opacity: fade }]}>
         <Ionicons name={tab.iconActive} size={22} color={colors.brandInk} />
-        <Text style={[styles.label, { color: colors.brandInk }]}>{tab.label}</Text>
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.label, { color: colors.brandInk }]}>
+          {tab.label}
+        </Text>
       </Animated.View>
     </Pressable>
   );
@@ -156,5 +160,8 @@ const styles = StyleSheet.create({
   },
   item: { width: ITEM_W, height: ITEM_H },
   layer: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
-  label: { fontFamily: fonts.semibold, fontSize: 11 },
+  // Full item width, not shrink-to-fit: Android (Samsung fonts, big font scale)
+  // measures the word a bit narrower than it draws, which wrapped "New sale" to
+  // "New" and clipped "History" to "Histor".
+  label: { fontFamily: fonts.semibold, fontSize: 11, alignSelf: "stretch", textAlign: "center" },
 });

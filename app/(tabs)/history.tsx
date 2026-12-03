@@ -7,6 +7,7 @@ import { getAllSales, discardSale, getSyncIssue, type PendingSale, type SyncIssu
 import { refreshReviewStatuses, runSaleSync } from "@/lib/sync";
 import { useCart } from "@/context/cart-context";
 import { lineTotal } from "@/lib/vat";
+import { addisTodayIso } from "@/lib/date";
 import { colors } from "@/constants/theme";
 import { Label, PillTabs, ScreenHeader, StatusPill, money, type Tone } from "@/components/pulse";
 
@@ -42,14 +43,9 @@ function saleTotal(sale: PendingSale): number {
   return sale.items.reduce((sum, line) => sum + lineTotal(line.quantity, line.unitPrice), 0);
 }
 
-// Same day string new sales are saved with (sale-review.tsx).
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 /** "Today" or "Mon 1 Dec" for a YYYY-MM-DD sale date. */
 function dayLabel(iso: string): string {
-  if (iso === todayIso()) return "Today";
+  if (iso === addisTodayIso()) return "Today";
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 }
@@ -104,7 +100,7 @@ export default function HistoryScreen() {
   }
 
   // Sales the server refused never became receipts, so they don't count.
-  const today = sales.filter((s) => s.saleDate === todayIso() && s.status !== "rejected");
+  const today = sales.filter((s) => s.saleDate === addisTodayIso() && s.status !== "rejected");
   const todayTotal = today.reduce((sum, s) => sum + saleTotal(s), 0);
   const counts = { pending: 0, fix: 0, approved: 0 };
   for (const s of sales) counts[filterOf(s)]++;

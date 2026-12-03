@@ -7,13 +7,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { enqueueSale } from "@/lib/db";
 import { resubmitSale, runSaleSync } from "@/lib/sync";
 import { calcLine, lineTotal } from "@/lib/vat";
+import { addisTodayIso } from "@/lib/date";
 import { colors } from "@/constants/theme";
 import { useCart } from "@/context/cart-context";
 import { IconTile, Label, ScreenHeader, Stepper, money } from "@/components/pulse";
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 export default function SaleReviewScreen() {
   const insets = useSafeAreaInsets();
@@ -92,7 +89,7 @@ export default function SaleReviewScreen() {
       await enqueueSale({
         clientId: Crypto.randomUUID(),
         vatReceiptNumber: receiptNumber.trim(),
-        saleDate: todayIso(),
+        saleDate: addisTodayIso(),
         buyerTin: buyerTin.trim() || null,
         buyerName: buyerName.trim() || null,
         items: cart,
