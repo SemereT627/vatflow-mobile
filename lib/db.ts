@@ -340,6 +340,12 @@ export async function cacheProfile(profile: CachedProfile) {
   );
 }
 
+/** On sign-out, so the next seller on this phone never sees this one's details. */
+export async function clearCachedProfile() {
+  const db = await getDb();
+  await db.runAsync("DELETE FROM profile_cache");
+}
+
 export async function getCachedProfile(): Promise<CachedProfile | null> {
   const db = await getDb();
   const row = await db.getFirstAsync<{ data: string }>("SELECT data FROM profile_cache WHERE id = 1");
