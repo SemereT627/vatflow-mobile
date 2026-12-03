@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { getCachedCatalog, getCachedProfile, type CachedProduct, type PendingSale, type SaleCartItem } from "@/lib/db";
+import { getCachedCatalog, type CachedProduct, type PendingSale, type SaleCartItem } from "@/lib/db";
+import { refreshProfile } from "@/lib/sync";
+import { useAuth } from "@/context/auth-context";
 import { DEFAULT_VAT_RATE } from "@/lib/vat";
 
 /** Set while fixing a receipt an admin sent back — saving resubmits it. */
@@ -46,11 +48,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [buyerTin, setBuyerTin] = useState("");
   const [vatRate, setVatRate] = useState(DEFAULT_VAT_RATE);
 
+  // Per signed-in user, not once per app start: the cache is cleared on sign-out.
+  const userId = useAuth().session?.user.id;
   useEffect(() => {
-    getCachedProfile().then((p) => {
+    if (!userId) return;
+    refreshProfile().then((p) => {
       if (p) setVatRate(p.shop.vatRate);
     });
-  }, []);
+  }, [userId]);
 
   function addProduct(product: CachedProduct) {
     setCart((prev) => {

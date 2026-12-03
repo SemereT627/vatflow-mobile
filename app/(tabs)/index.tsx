@@ -3,8 +3,8 @@ import { View, Text, Pressable, FlatList } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { refreshCatalog } from "@/lib/sync";
-import { getCachedProfile, type CachedProduct } from "@/lib/db";
+import { refreshCatalog, refreshProfile } from "@/lib/sync";
+import type { CachedProduct } from "@/lib/db";
 import { calcLine } from "@/lib/vat";
 import { colors } from "@/constants/theme";
 import { useCart } from "@/context/cart-context";
@@ -23,7 +23,8 @@ export default function NewSaleScreen() {
 
   useEffect(() => {
     refreshCatalog().then(setProducts);
-    getCachedProfile().then((p) => setShopName(p?.shop.businessName ?? null));
+    // Fetches when online: right after sign-in the cache is empty.
+    refreshProfile().then((p) => setShopName(p?.shop.businessName ?? null));
   }, []);
 
   const total = cart.reduce((sum, line) => sum + calcLine(line.quantity, line.unitPrice, vatRate).valueAfterVat, 0);
