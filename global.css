@@ -1,3 +1,26 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Dark fallback for the theme variables. ThemeProvider (context/theme-context.tsx)
+   sets the active set with vars() on the root view, which wins over these. */
+:root {
+  --background: #0d0d0f;
+  --surface: #141414;
+  --surface-2: #1b1b1a;
+  --line: rgba(255, 255, 255, 0.07);
+  --ink: #f4f4f2;
+  --ink-soft: #9d9d9a;
+  --ink-faint: #6a6a67;
+  --brand: #9cea36;
+  --brand-ink: #0e1802;
+  --brand-tint: rgba(156, 234, 54, 0.15);
+  --brand-strong: #9cea36;
+  --control: #0d0d0f;
+  --good: #9cea36;
+  --good-bg: #262d14;
+  --warn: #d9a441;
+  --warn-bg: #3a2e12;
+  --critical: #e5584a;
+  --critical-bg: #321b15;
+}

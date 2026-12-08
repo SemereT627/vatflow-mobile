@@ -5,7 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/auth-context";
 import { useAutoSync } from "@/hooks/use-auto-sync";
-import { colors, fonts, radius } from "@/constants/theme";
+import { fonts, radius, type Palette } from "@/constants/theme";
+import { useStyles, useTheme } from "@/context/theme-context";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -51,6 +52,8 @@ const PAD = 6;
  * every tab, and a lime pill that slides to the active one. */
 function FloatingTabBar({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
+  const styles = useStyles(makeStyles);
+  const { shadowOpacity } = useTheme();
   const routes = state.routes.filter((r) => TABS[r.name]);
   const activeIndex = Math.max(0, routes.findIndex((r) => r.key === state.routes[state.index]?.key));
   const slide = useRef(new Animated.Value(activeIndex)).current;
@@ -76,7 +79,7 @@ function FloatingTabBar({ state, navigation }: TabBarProps) {
 
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) + 4 }]}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, { shadowOpacity }]}>
         <Animated.View
           pointerEvents="none"
           style={[styles.indicator, { transform: [{ translateX: Animated.multiply(slide, ITEM_W) }] }]}
@@ -110,6 +113,8 @@ function TabItem({
   fade: Animated.Value;
   onPress: () => void;
 }) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -134,34 +139,34 @@ function TabItem({
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { backgroundColor: colors.background, alignItems: "center", paddingTop: 8 },
-  bar: {
-    flexDirection: "row",
-    padding: PAD,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    shadowColor: "#000000",
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 10,
-  },
-  indicator: {
-    position: "absolute",
-    top: PAD,
-    left: PAD,
-    width: ITEM_W,
-    height: ITEM_H,
-    borderRadius: ITEM_H / 2,
-    backgroundColor: colors.brand,
-  },
-  item: { width: ITEM_W, height: ITEM_H },
-  layer: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
-  // Full item width, not shrink-to-fit: Android (Samsung fonts, big font scale)
-  // measures the word a bit narrower than it draws, which wrapped "New sale" to
-  // "New" and clipped "History" to "Histor".
-  label: { fontFamily: fonts.semibold, fontSize: 11, alignSelf: "stretch", textAlign: "center" },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    wrap: { backgroundColor: colors.background, alignItems: "center", paddingTop: 8 },
+    bar: {
+      flexDirection: "row",
+      padding: PAD,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+      shadowColor: "#000000",
+      shadowRadius: 16,
+      shadowOffset: { width: 0, height: 8 },
+      elevation: 10,
+    },
+    indicator: {
+      position: "absolute",
+      top: PAD,
+      left: PAD,
+      width: ITEM_W,
+      height: ITEM_H,
+      borderRadius: ITEM_H / 2,
+      backgroundColor: colors.brand,
+    },
+    item: { width: ITEM_W, height: ITEM_H },
+    layer: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
+    // Full item width, not shrink-to-fit: Android (Samsung fonts, big font scale)
+    // measures the word a bit narrower than it draws, which wrapped "New sale" to
+    // "New" and clipped "History" to "Histor".
+    label: { fontFamily: fonts.semibold, fontSize: 11, alignSelf: "stretch", textAlign: "center" },
+  });

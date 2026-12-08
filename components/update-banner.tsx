@@ -3,7 +3,7 @@ import { AppState, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Updates from "expo-updates";
-import { colors } from "@/constants/theme";
+import { useTheme } from "@/context/theme-context";
 
 /**
  * In-app OTA updates (EAS Update). expo-updates already checks on cold
@@ -13,6 +13,7 @@ import { colors } from "@/constants/theme";
  * downloaded update still applies on the next launch.
  */
 export function UpdateBanner() {
+  const { colors, shadowOpacity } = useTheme();
   const insets = useSafeAreaInsets();
   const { isUpdateAvailable, isUpdatePending } = Updates.useUpdates();
   const [dismissed, setDismissed] = useState(false);
@@ -52,9 +53,9 @@ export function UpdateBanner() {
       <View
         accessibilityRole="alert"
         className="flex-row items-center gap-3 rounded-card border border-line bg-surface px-4 py-3"
-        style={{ shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}
+        style={{ shadowColor: "#000", shadowOpacity, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}
       >
-        <Ionicons name="cloud-download-outline" size={20} color={colors.brand} />
+        <Ionicons name="cloud-download-outline" size={20} color={colors.brandStrong} />
         <View className="flex-1">
           <Text className="font-sans-semibold text-[15px] text-ink">Update ready</Text>
           <Text className="mt-0.5 font-sans text-[13px] text-ink-soft">

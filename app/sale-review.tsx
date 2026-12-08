@@ -8,11 +8,12 @@ import { enqueueSale } from "@/lib/db";
 import { resubmitSale, runSaleSync } from "@/lib/sync";
 import { calcLine, lineTotal } from "@/lib/vat";
 import { addisTodayIso } from "@/lib/date";
-import { colors } from "@/constants/theme";
+import { useTheme } from "@/context/theme-context";
 import { useCart } from "@/context/cart-context";
 import { IconTile, Label, ScreenHeader, Stepper, money } from "@/components/pulse";
 
 export default function SaleReviewScreen() {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const {

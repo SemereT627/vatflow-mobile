@@ -8,7 +8,7 @@ import { refreshReviewStatuses, runSaleSync } from "@/lib/sync";
 import { useCart } from "@/context/cart-context";
 import { lineTotal } from "@/lib/vat";
 import { addisTodayIso } from "@/lib/date";
-import { colors } from "@/constants/theme";
+import { useTheme } from "@/context/theme-context";
 import { Label, PillTabs, ScreenHeader, StatusPill, money, type Tone } from "@/components/pulse";
 
 type Badge = { label: string; tone: Tone };
@@ -51,6 +51,7 @@ function dayLabel(iso: string): string {
 }
 
 export default function HistoryScreen() {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { loadForEdit } = useCart();
@@ -122,7 +123,7 @@ export default function HistoryScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={colors.brand}
+            tintColor={colors.brandStrong}
             colors={[colors.brandInk]}
             progressBackgroundColor={colors.brand}
           />
