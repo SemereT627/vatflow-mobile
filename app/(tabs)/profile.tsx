@@ -7,8 +7,8 @@ import Constants from "expo-constants";
 import { useAuth } from "@/context/auth-context";
 import { getCachedProfile, getSyncIssue, type CachedProfile, type SyncIssue } from "@/lib/db";
 import { refreshProfile, runSaleSync } from "@/lib/sync";
-import { colors } from "@/constants/theme";
-import { Label, ScreenHeader, StatusPill } from "@/components/pulse";
+import { useTheme } from "@/context/theme-context";
+import { Label, PillTabs, ScreenHeader, StatusPill } from "@/components/pulse";
 
 function initialsOf(name: string): string {
   return name
@@ -20,6 +20,7 @@ function initialsOf(name: string): string {
 }
 
 export default function ProfileScreen() {
+  const { colors, scheme, setScheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { session, signOut } = useAuth();
   const [profile, setProfile] = useState<CachedProfile | null>(null);
@@ -129,6 +130,18 @@ export default function ProfileScreen() {
             <Ionicons name="sync-outline" size={16} color={colors.ink} />
             <Text className="font-sans-semibold text-sm text-ink">{syncing ? "Syncing…" : "Sync now"}</Text>
           </Pressable>
+        </View>
+
+        <View className="gap-3 rounded-card border border-line bg-surface p-4">
+          <Label>Appearance</Label>
+          <PillTabs
+            options={[
+              { value: "dark", label: "Dark" },
+              { value: "light", label: "Light" },
+            ]}
+            value={scheme}
+            onChange={setScheme}
+          />
         </View>
 
         <Pressable

@@ -14,9 +14,12 @@ import { Redirect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/context/auth-context";
-import { colors, fonts, radius } from "@/constants/theme";
+import { fonts, radius, type Palette } from "@/constants/theme";
+import { useStyles, useTheme } from "@/context/theme-context";
 
 export default function LoginScreen() {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { session, loading, signIn } = useAuth();
   const [email, setEmail] = useState("");
@@ -103,53 +106,54 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", paddingHorizontal: 28, backgroundColor: colors.background },
-  brand: { alignItems: "center", marginBottom: 36 },
-  markTile: {
-    width: 64,
-    height: 64,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface2,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 18,
-  },
-  brandMark: { width: 40, height: 40 },
-  title: { fontSize: 26, color: colors.ink, fontFamily: fonts.semibold, letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, color: colors.inkSoft, marginTop: 4, fontFamily: fonts.regular },
-  form: { gap: 12 },
-  inputWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    borderRadius: radius.row,
-    paddingHorizontal: 14,
-    height: 52,
-  },
-  input: { flex: 1, fontSize: 16, color: colors.ink, height: "100%", fontFamily: fonts.regular },
-  errorBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: colors.criticalBg,
-    borderRadius: radius.row,
-    padding: 12,
-  },
-  error: { color: colors.critical, fontSize: 13, flex: 1, fontFamily: fonts.regular },
-  button: {
-    backgroundColor: colors.brand,
-    borderRadius: radius.pill,
-    height: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 6,
-  },
-  buttonDisabled: { opacity: 0.5 },
-  buttonText: { color: colors.brandInk, fontSize: 16, fontFamily: fonts.semibold },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    container: { flex: 1, justifyContent: "center", paddingHorizontal: 28, backgroundColor: colors.background },
+    brand: { alignItems: "center", marginBottom: 36 },
+    markTile: {
+      width: 64,
+      height: 64,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface2,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 18,
+    },
+    brandMark: { width: 40, height: 40 },
+    title: { fontSize: 26, color: colors.ink, fontFamily: fonts.semibold, letterSpacing: -0.5 },
+    subtitle: { fontSize: 14, color: colors.inkSoft, marginTop: 4, fontFamily: fonts.regular },
+    form: { gap: 12 },
+    inputWrap: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+      borderRadius: radius.row,
+      paddingHorizontal: 14,
+      height: 52,
+    },
+    input: { flex: 1, fontSize: 16, color: colors.ink, height: "100%", fontFamily: fonts.regular },
+    errorBanner: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.criticalBg,
+      borderRadius: radius.row,
+      padding: 12,
+    },
+    error: { color: colors.critical, fontSize: 13, flex: 1, fontFamily: fonts.regular },
+    button: {
+      backgroundColor: colors.brand,
+      borderRadius: radius.pill,
+      height: 52,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 6,
+    },
+    buttonDisabled: { opacity: 0.5 },
+    buttonText: { color: colors.brandInk, fontSize: 16, fontFamily: fonts.semibold },
+  });

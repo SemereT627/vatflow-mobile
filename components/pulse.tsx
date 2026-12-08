@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, fonts, radius } from "@/constants/theme";
+import { fonts, radius, type Palette } from "@/constants/theme";
+import { useStyles, useTheme } from "@/context/theme-context";
 
 /** Shared pieces of the web's "Pulse" look: page header, pill tabs, status
  * pills, quantity stepper and the small uppercase card label. */
@@ -25,6 +26,7 @@ export function ScreenHeader({
   right?: ReactNode;
   topInset: number;
 }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={[styles.header, { paddingTop: topInset + 12 }]}>
       {left}
@@ -48,37 +50,43 @@ export function IconTile({
   icon,
   label,
   onPress,
-  color = colors.ink,
+  color,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
   color?: string;
 }) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={styles.tile}>
-      <Ionicons name={icon} size={20} color={color} />
+      <Ionicons name={icon} size={20} color={color ?? colors.ink} />
     </Pressable>
   );
 }
 
 /** Uppercase, widely tracked card label (the web's KPI labels). */
 export function Label({ children, style }: { children: ReactNode; style?: TextStyle }) {
+  const styles = useStyles(makeStyles);
   return <Text style={[styles.label, style]}>{children}</Text>;
 }
 
 export type Tone = "good" | "warn" | "critical" | "flat";
 
-const TONES: Record<Tone, { color: string; bg: string }> = {
-  good: { color: colors.good, bg: colors.goodBg },
-  warn: { color: colors.warn, bg: colors.warnBg },
-  critical: { color: colors.critical, bg: colors.criticalBg },
-  flat: { color: colors.inkSoft, bg: colors.surface2 },
-};
+function tonesOf(colors: Palette): Record<Tone, { color: string; bg: string }> {
+  return {
+    good: { color: colors.good, bg: colors.goodBg },
+    warn: { color: colors.warn, bg: colors.warnBg },
+    critical: { color: colors.critical, bg: colors.criticalBg },
+    flat: { color: colors.inkSoft, bg: colors.surface2 },
+  };
+}
 
 /** Soft-coloured status pill (sync state, review status, role). */
 export function StatusPill({ label, tone }: { label: string; tone: Tone }) {
-  const t = TONES[tone];
+  const styles = useStyles(makeStyles);
+  const t = tonesOf(useTheme().colors)[tone];
   return (
     <View style={[styles.pill, { backgroundColor: t.bg }]}>
       <Text numberOfLines={1} style={[styles.pillText, { color: t.color }]}>
@@ -100,11 +108,14 @@ export function PillTabs<T extends string>({
   onChange: (value: T) => void;
   style?: ViewStyle;
 }) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
+  const tones = tonesOf(colors);
   return (
     <View accessibilityRole="tablist" style={[styles.track, style]}>
       {options.map((opt) => {
         const active = opt.value === value;
-        const tone = TONES[opt.tone ?? "flat"];
+        const tone = tones[opt.tone ?? "flat"];
         return (
           <Pressable
             key={opt.value}
@@ -146,6 +157,8 @@ export function Stepper({
   onPlus: () => void;
   children: ReactNode;
 }) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   return (
     <View style={styles.stepper}>
       <Pressable onPress={onMinus} hitSlop={6} accessibilityLabel="Remove one" style={styles.stepBtn}>
@@ -164,77 +177,78 @@ export function Stepper({
   );
 }
 
-export const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-  title: { fontFamily: fonts.semibold, fontSize: 24, color: colors.ink, letterSpacing: -0.4 },
-  subtitle: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
-  tile: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.tile,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  label: {
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    letterSpacing: 2,
-    textTransform: "uppercase",
-    color: colors.inkSoft,
-  },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    height: 22,
-    paddingHorizontal: 9,
-    borderRadius: radius.pill,
-    flexShrink: 1,
-  },
-  pillText: { fontFamily: fonts.semibold, fontSize: 11, flexShrink: 1 },
-  track: {
-    flexDirection: "row",
-    padding: 4,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  tab: {
-    flex: 1,
-    height: 36,
-    borderRadius: radius.pill,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  count: {
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 5,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  countText: { fontFamily: fonts.semibold, fontSize: 10 },
-  stepper: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    padding: 3,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface2,
-  },
-  stepBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
+    title: { fontFamily: fonts.semibold, fontSize: 24, color: colors.ink, letterSpacing: -0.4 },
+    subtitle: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft, marginTop: 2 },
+    tile: {
+      width: 40,
+      height: 40,
+      borderRadius: radius.tile,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    label: {
+      fontFamily: fonts.medium,
+      fontSize: 11,
+      letterSpacing: 2,
+      textTransform: "uppercase",
+      color: colors.inkSoft,
+    },
+    pill: {
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "flex-start",
+      height: 22,
+      paddingHorizontal: 9,
+      borderRadius: radius.pill,
+      flexShrink: 1,
+    },
+    pillText: { fontFamily: fonts.semibold, fontSize: 11, flexShrink: 1 },
+    track: {
+      flexDirection: "row",
+      padding: 4,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    tab: {
+      flex: 1,
+      height: 36,
+      borderRadius: radius.pill,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+    },
+    count: {
+      minWidth: 18,
+      height: 18,
+      borderRadius: 9,
+      paddingHorizontal: 5,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    countText: { fontFamily: fonts.semibold, fontSize: 10 },
+    stepper: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      padding: 3,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface2,
+    },
+    stepBtn: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: colors.control,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+  });

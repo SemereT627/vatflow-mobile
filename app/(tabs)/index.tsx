@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { refreshCatalog, refreshProfile } from "@/lib/sync";
 import type { CachedProduct } from "@/lib/db";
 import { calcLine } from "@/lib/vat";
-import { colors } from "@/constants/theme";
+import { useTheme } from "@/context/theme-context";
 import { useCart } from "@/context/cart-context";
 import { Label, ScreenHeader, Stepper, money } from "@/components/pulse";
 
@@ -15,6 +15,7 @@ function initialOf(name: string): string {
 }
 
 export default function NewSaleScreen() {
+  const { colors, shadowOpacity } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [products, setProducts] = useState<CachedProduct[]>([]);
@@ -50,7 +51,7 @@ export default function NewSaleScreen() {
                   qty > 0 ? "border-transparent bg-brand-tint" : "border-line bg-surface-2"
                 }`}
               >
-                <Text className={`font-sans-semibold text-[15px] ${qty > 0 ? "text-brand" : "text-ink-soft"}`}>
+                <Text className={`font-sans-semibold text-[15px] ${qty > 0 ? "text-brand-strong" : "text-ink-soft"}`}>
                   {initialOf(item.name)}
                 </Text>
               </View>
@@ -88,7 +89,7 @@ export default function NewSaleScreen() {
         <Pressable
           onPress={() => router.push("/sale-review")}
           className="absolute bottom-3 left-4 right-4 h-14 flex-row items-center gap-3 rounded-full bg-brand px-2"
-          style={{ elevation: 10, shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}
+          style={{ elevation: 10, shadowColor: "#000", shadowOpacity, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}
         >
           <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-ink">
             <Text className="font-mono-semibold text-[15px] text-brand">{cart.length}</Text>
