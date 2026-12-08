@@ -46,9 +46,8 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.brand}>
-        <View style={styles.markTile}>
-          <Image source={require("@/assets/mark.png")} style={styles.brandMark} resizeMode="contain" />
-        </View>
+        {/* The logo is its own rounded tile, so no frame around it. */}
+        <Image source={require("@/assets/logo.png")} style={styles.logo} />
         <Text style={styles.title}>VatFlow</Text>
         <Text style={styles.subtitle}>Ledger & VAT desk</Text>
       </View>
@@ -110,18 +109,7 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     container: { flex: 1, justifyContent: "center", paddingHorizontal: 28, backgroundColor: colors.background },
     brand: { alignItems: "center", marginBottom: 36 },
-    markTile: {
-      width: 64,
-      height: 64,
-      borderRadius: 18,
-      borderWidth: 1,
-      borderColor: colors.line,
-      backgroundColor: colors.surface2,
-      alignItems: "center",
-      justifyContent: "center",
-      marginBottom: 18,
-    },
-    brandMark: { width: 40, height: 40 },
+    logo: { width: 64, height: 64, marginBottom: 18 },
     title: { fontSize: 26, color: colors.ink, fontFamily: fonts.semibold, letterSpacing: -0.5 },
     subtitle: { fontSize: 14, color: colors.inkSoft, marginTop: 4, fontFamily: fonts.regular },
     form: { gap: 12 },
