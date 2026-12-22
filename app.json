@@ -14,7 +14,7 @@
     "android": {
       "package": "com.infinity627.vatflow",
       "adaptiveIcon": {
-        "backgroundColor": "#16200a",
+        "backgroundColor": "#191a1c",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -37,7 +37,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#16200a"
+          "backgroundColor": "#111214"
         }
       ],
       "expo-sqlite",
