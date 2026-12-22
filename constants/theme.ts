@@ -1,66 +1,56 @@
-// vatflow-web's "Pulse" tokens (src/app/globals.css), dark and light. Same names
-// as the web, so the two apps read as one product. tailwind.config.js reads
-// them as CSS variables (set in context/theme-context.tsx); StyleSheet code gets
-// the active set from useTheme().
+// vatflow-web's palette (src/app/globals.css), dark and light. Same names as the
+// web, so the two apps read as one product. tailwind.config.js reads them as CSS
+// variables (set in context/theme-context.tsx); StyleSheet code gets the active
+// set from useTheme().
 export const darkColors = {
-  background: "#0d0d0f",
-  surface: "#141414",
-  surface2: "#1b1b1a",
-  line: "rgba(255,255,255,0.07)",
-  ink: "#f4f4f2",
-  inkSoft: "#9d9d9a",
-  inkFaint: "#6a6a67",
-  brand: "#9cea36",
-  brandInk: "#0e1802",
-  /** Lime at 15%: the web's active rail tile. */
-  brandTint: "rgba(156,234,54,0.15)",
-  /** Lime used as text or an icon on a non-lime background. */
-  brandStrong: "#9cea36",
-  /** Stepper − button sitting on surface-2. */
-  control: "#0d0d0f",
-  good: "#9cea36",
-  goodBg: "#262d14",
-  warn: "#d9a441",
-  warnBg: "#3a2e12",
-  critical: "#e5584a",
-  criticalBg: "#321b15",
+  background: "#111214",
+  /** Cards; then active tabs and badges; then buttons. */
+  surface: "#191a1c",
+  surface2: "#252628",
+  raised: "#2b2c30",
+  line: "#252628",
+  ink: "#feffff",
+  inkSoft: "#a0a1a3",
+  inkFaint: "#8a8b8d",
+  /** The one main button on a screen (mobile only: found at a glance at the till). */
+  action: "#feffff",
+  actionInk: "#151618",
+  good: "#3fe09a",
+  goodBg: "#16352a",
+  warn: "#ecc07b",
+  warnBg: "#3d3018",
+  critical: "#f58279",
+  criticalBg: "#40211f",
 };
 
 export type Palette = typeof darkColors;
 
-// Lime fills stay lime with dark ink on them; lime read as text becomes dark
-// green, and status colours are darkened to keep text at 4.5:1 on light.
 export const lightColors: Palette = {
-  background: "#f3f3ef",
+  background: "#f0f0f2",
   surface: "#ffffff",
-  surface2: "#ecece7",
-  line: "rgba(0,0,0,0.08)",
-  ink: "#161616",
-  inkSoft: "#62625d",
-  inkFaint: "#8a8a84",
-  brand: "#9cea36",
-  brandInk: "#0e1802",
-  brandTint: "rgba(156,234,54,0.28)",
-  brandStrong: "#377309",
-  control: "#ffffff",
-  good: "#377309",
-  goodBg: "#e5f3cf",
-  warn: "#855a04",
-  warnBg: "#f7ecd2",
-  critical: "#b3321f",
-  criticalBg: "#fbe4e0",
+  surface2: "#ebebee",
+  raised: "#e3e3e7",
+  line: "#e2e2e6",
+  ink: "#151618",
+  inkSoft: "#595a60",
+  inkFaint: "#696a70",
+  action: "#151618",
+  actionInk: "#ffffff",
+  good: "#0b6b41",
+  goodBg: "#d9f4e6",
+  warn: "#7f5304",
+  warnBg: "#fbecd0",
+  critical: "#b02c20",
+  criticalBg: "#fce3e0",
 };
 
-export const radius = { tile: 12, row: 14, card: 16, pill: 999 };
+export const radius = { tile: 8, row: 12, card: 12, pill: 999 };
 
-// Lexend for text, Geist Mono for amounts — same as vatflow-web. These are the
-// @expo-google-fonts export names loaded in app/_layout.tsx; each weight is its
-// own family, so never pair them with fontWeight.
+// Geist, same as vatflow-web. These are the @expo-google-fonts export names
+// loaded in app/_layout.tsx; each weight is its own family, so never pair them
+// with fontWeight.
 export const fonts = {
-  regular: "Lexend_400Regular",
-  medium: "Lexend_500Medium",
-  semibold: "Lexend_600SemiBold",
-  bold: "Lexend_700Bold",
-  mono: "GeistMono_500Medium",
-  monoSemibold: "GeistMono_600SemiBold",
+  regular: "Geist_400Regular",
+  medium: "Geist_500Medium",
+  semibold: "Geist_600SemiBold",
 };

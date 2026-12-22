@@ -4,8 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { fonts, radius, type Palette } from "@/constants/theme";
 import { useStyles, useTheme } from "@/context/theme-context";
 
-/** Shared pieces of the web's "Pulse" look: page header, pill tabs, status
- * pills, quantity stepper and the small uppercase card label. */
+/** Shared pieces of the web's look: page header, segmented tabs, status
+ * pills, quantity stepper and the quiet card label. */
 
 /** 1,234.50 — totals and line amounts. */
 export function money(n: number) {
@@ -45,7 +45,7 @@ export function ScreenHeader({
   );
 }
 
-/** 40px rounded tile holding one icon (the web's rail tile), e.g. Back. */
+/** 40px rounded tile holding one icon, e.g. Back. */
 export function IconTile({
   icon,
   label,
@@ -66,7 +66,7 @@ export function IconTile({
   );
 }
 
-/** Uppercase, widely tracked card label (the web's KPI labels). */
+/** Quiet card label (the web's KPI labels). */
 export function Label({ children, style }: { children: ReactNode; style?: TextStyle }) {
   const styles = useStyles(makeStyles);
   return <Text style={[styles.label, style]}>{children}</Text>;
@@ -96,7 +96,7 @@ export function StatusPill({ label, tone }: { label: string; tone: Tone }) {
   );
 }
 
-/** Pill track with a lime selected pill; options may carry a count badge. */
+/** Segmented track with a raised selected tab; options may carry a count badge. */
 export function PillTabs<T extends string>({
   options,
   value,
@@ -122,21 +122,21 @@ export function PillTabs<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(opt.value)}
-            style={[styles.tab, active && { backgroundColor: colors.brand }]}
+            style={[styles.tab, active && { backgroundColor: colors.raised }]}
           >
             <Text
               numberOfLines={1}
               style={{
-                fontFamily: active ? fonts.semibold : fonts.medium,
+                fontFamily: fonts.medium,
                 fontSize: 13,
-                color: active ? colors.brandInk : colors.inkSoft,
+                color: active ? colors.ink : colors.inkSoft,
               }}
             >
               {opt.label}
             </Text>
             {!!opt.count && (
-              <View style={[styles.count, { backgroundColor: active ? colors.brandInk : tone.bg }]}>
-                <Text style={[styles.countText, { color: active ? colors.brand : tone.color }]}>{opt.count}</Text>
+              <View style={[styles.count, { backgroundColor: tone.bg }]}>
+                <Text style={[styles.countText, { color: tone.color }]}>{opt.count}</Text>
               </View>
             )}
           </Pressable>
@@ -146,7 +146,7 @@ export function PillTabs<T extends string>({
   );
 }
 
-/** − value + in a pill: dark minus, lime plus. `children` is the value
+/** − value + in one track. `children` is the value
  * (plain text, or an input while it's being typed). */
 export function Stepper({
   onMinus,
@@ -169,9 +169,9 @@ export function Stepper({
         onPress={onPlus}
         hitSlop={6}
         accessibilityLabel="Add one"
-        style={[styles.stepBtn, { backgroundColor: colors.brand }]}
+        style={styles.stepBtn}
       >
-        <Ionicons name="add" size={16} color={colors.brandInk} />
+        <Ionicons name="add" size={16} color={colors.ink} />
       </Pressable>
     </View>
   );
@@ -194,9 +194,7 @@ const makeStyles = (colors: Palette) =>
     },
     label: {
       fontFamily: fonts.medium,
-      fontSize: 11,
-      letterSpacing: 2,
-      textTransform: "uppercase",
+      fontSize: 13,
       color: colors.inkSoft,
     },
     pill: {
@@ -208,11 +206,11 @@ const makeStyles = (colors: Palette) =>
       borderRadius: radius.pill,
       flexShrink: 1,
     },
-    pillText: { fontFamily: fonts.semibold, fontSize: 11, flexShrink: 1 },
+    pillText: { fontFamily: fonts.medium, fontSize: 11, flexShrink: 1 },
     track: {
       flexDirection: "row",
       padding: 4,
-      borderRadius: radius.pill,
+      borderRadius: radius.row,
       borderWidth: 1,
       borderColor: colors.line,
       backgroundColor: colors.surface,
@@ -220,7 +218,7 @@ const makeStyles = (colors: Palette) =>
     tab: {
       flex: 1,
       height: 36,
-      borderRadius: radius.pill,
+      borderRadius: radius.tile,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
@@ -240,14 +238,14 @@ const makeStyles = (colors: Palette) =>
       alignItems: "center",
       gap: 8,
       padding: 3,
-      borderRadius: radius.pill,
-      backgroundColor: colors.surface2,
+      borderRadius: radius.tile + 3,
+      backgroundColor: colors.background,
     },
     stepBtn: {
       width: 30,
       height: 30,
-      borderRadius: 15,
-      backgroundColor: colors.control,
+      borderRadius: radius.tile,
+      backgroundColor: colors.raised,
       alignItems: "center",
       justifyContent: "center",
     },
