@@ -4,8 +4,7 @@
   "packageManager": "pnpm@10.32.1",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo-google-fonts/geist-mono": "^0.4.3",
-    "@expo-google-fonts/lexend": "^0.4.1",
+    "@expo-google-fonts/geist": "^0.4.2",
     "@expo/metro-runtime": "~57.0.16",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-community/netinfo": "12.0.1",

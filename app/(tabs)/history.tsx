@@ -9,7 +9,7 @@ import { useCart } from "@/context/cart-context";
 import { lineTotal } from "@/lib/vat";
 import { addisTodayIso } from "@/lib/date";
 import { useTheme } from "@/context/theme-context";
-import { Label, PillTabs, ScreenHeader, StatusPill, money, type Tone } from "@/components/pulse";
+import { Label, PillTabs, ScreenHeader, StatusPill, money, type Tone } from "@/components/kit";
 
 type Badge = { label: string; tone: Tone };
 type Filter = "all" | "pending" | "fix" | "approved";
@@ -123,9 +123,9 @@ export default function HistoryScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={colors.brandStrong}
-            colors={[colors.brandInk]}
-            progressBackgroundColor={colors.brand}
+            tintColor={colors.ink}
+            colors={[colors.ink]}
+            progressBackgroundColor={colors.raised}
           />
         }
         ListHeaderComponent={
@@ -175,7 +175,7 @@ export default function HistoryScreen() {
           return (
             <View className="gap-2 rounded-row border border-line bg-surface px-3.5 py-3">
               <View className="flex-row items-center justify-between gap-2">
-                <Text className="font-mono-semibold text-sm text-ink">#{item.vatReceiptNumber}</Text>
+                <Text className="font-sans-semibold text-sm text-ink">#{item.vatReceiptNumber}</Text>
                 <View className="flex-row items-center gap-2">
                   <StatusPill label={badge.label} tone={badge.tone} />
                   {item.status === "rejected" && (
@@ -189,7 +189,7 @@ export default function HistoryScreen() {
                 <Text className="font-sans text-xs text-ink-soft">
                   {dayLabel(item.saleDate)} · {item.items.length} {item.items.length === 1 ? "item" : "items"}
                 </Text>
-                <Text className="font-mono text-[13px] text-ink">{money(saleTotal(item))}</Text>
+                <Text className="font-sans-medium text-[13px] text-ink">{money(saleTotal(item))}</Text>
               </View>
               {item.status === "rejected" && item.failReason && (
                 <Text className="rounded-[10px] bg-critical-bg px-2.5 py-2 font-sans text-xs text-critical">
@@ -205,10 +205,10 @@ export default function HistoryScreen() {
               {needsFixing && item.serverId && (
                 <Pressable
                   onPress={() => handleFix(item)}
-                  className="h-[34px] flex-row items-center gap-1.5 self-start rounded-full bg-brand px-3.5"
+                  className="h-[34px] flex-row items-center gap-1.5 self-start rounded-tile bg-raised px-3.5"
                 >
-                  <Ionicons name="create-outline" size={14} color={colors.brandInk} />
-                  <Text className="font-sans-semibold text-[13px] text-brand-ink">Fix and resubmit</Text>
+                  <Ionicons name="create-outline" size={14} color={colors.ink} />
+                  <Text className="font-sans-semibold text-[13px] text-ink">Fix and resubmit</Text>
                 </Pressable>
               )}
             </View>

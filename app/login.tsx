@@ -98,7 +98,7 @@ export default function LoginScreen() {
           onPress={handleSubmit}
           disabled={submitting || !email || !password}
         >
-          {submitting ? <ActivityIndicator color={colors.brandInk} /> : <Text style={styles.buttonText}>Sign in</Text>}
+          {submitting ? <ActivityIndicator color={colors.actionInk} /> : <Text style={styles.buttonText}>Sign in</Text>}
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -135,13 +135,13 @@ const makeStyles = (colors: Palette) =>
     },
     error: { color: colors.critical, fontSize: 13, flex: 1, fontFamily: fonts.regular },
     button: {
-      backgroundColor: colors.brand,
-      borderRadius: radius.pill,
+      backgroundColor: colors.action,
+      borderRadius: radius.row,
       height: 52,
       alignItems: "center",
       justifyContent: "center",
       marginTop: 6,
     },
     buttonDisabled: { opacity: 0.5 },
-    buttonText: { color: colors.brandInk, fontSize: 16, fontFamily: fonts.semibold },
+    buttonText: { color: colors.actionInk, fontSize: 16, fontFamily: fonts.semibold },
   });

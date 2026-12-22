@@ -8,7 +8,7 @@ import type { CachedProduct } from "@/lib/db";
 import { calcLine } from "@/lib/vat";
 import { useTheme } from "@/context/theme-context";
 import { useCart } from "@/context/cart-context";
-import { Label, ScreenHeader, Stepper, money } from "@/components/pulse";
+import { Label, ScreenHeader, Stepper, money } from "@/components/kit";
 
 function initialOf(name: string): string {
   return name.trim().charAt(0).toUpperCase() || "?";
@@ -48,31 +48,31 @@ export default function NewSaleScreen() {
             >
               <View
                 className={`h-10 w-10 items-center justify-center rounded-tile border ${
-                  qty > 0 ? "border-transparent bg-brand-tint" : "border-line bg-surface-2"
+                  qty > 0 ? "border-transparent bg-raised" : "border-line bg-surface-2"
                 }`}
               >
-                <Text className={`font-sans-semibold text-[15px] ${qty > 0 ? "text-brand-strong" : "text-ink-soft"}`}>
+                <Text className={`font-sans-semibold text-[15px] ${qty > 0 ? "text-ink" : "text-ink-soft"}`}>
                   {initialOf(item.name)}
                 </Text>
               </View>
               <View className="flex-1">
                 <Text className="font-sans-medium text-[15px] text-ink">{item.name}</Text>
-                <Text className="mt-0.5 font-mono text-xs text-ink-soft">
+                <Text className="mt-0.5 font-sans-medium text-xs text-ink-soft">
                   {money(item.unitPriceBeforeVat)} / {item.unitShortCode}
                 </Text>
               </View>
               {qty > 0 ? (
                 <Stepper onMinus={() => changeQuantity(item.id, -1)} onPlus={() => addProduct(item)}>
-                  <Text className="min-w-7 text-center font-mono-semibold text-sm text-ink">{qty}</Text>
+                  <Text className="min-w-7 text-center font-sans-semibold text-sm text-ink">{qty}</Text>
                 </Stepper>
               ) : (
                 <Pressable
                   onPress={() => addProduct(item)}
                   hitSlop={8}
                   accessibilityLabel={`Add ${item.name}`}
-                  className="h-[34px] w-[34px] items-center justify-center rounded-full bg-brand"
+                  className="h-[34px] w-[34px] items-center justify-center rounded-tile bg-raised"
                 >
-                  <Ionicons name="add" size={18} color={colors.brandInk} />
+                  <Ionicons name="add" size={18} color={colors.ink} />
                 </Pressable>
               )}
             </Pressable>
@@ -88,16 +88,16 @@ export default function NewSaleScreen() {
       {cart.length > 0 && (
         <Pressable
           onPress={() => router.push("/sale-review")}
-          className="absolute bottom-3 left-4 right-4 h-14 flex-row items-center gap-3 rounded-full bg-brand px-2"
+          className="absolute bottom-3 left-4 right-4 h-14 flex-row items-center gap-3 rounded-row bg-action px-2"
           style={{ elevation: 10, shadowColor: "#000", shadowOpacity, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}
         >
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-ink">
-            <Text className="font-mono-semibold text-[15px] text-brand">{cart.length}</Text>
+          <View className="h-10 w-10 items-center justify-center rounded-tile bg-action-ink">
+            <Text className="font-sans-semibold text-[15px] text-action">{cart.length}</Text>
           </View>
-          <Text className="flex-1 font-sans-semibold text-[15px] text-brand-ink">Review sale</Text>
-          <Text className="font-mono-semibold text-[15px] text-brand-ink">{money(total)}</Text>
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-black/10">
-            <Ionicons name="arrow-forward" size={18} color={colors.brandInk} />
+          <Text className="flex-1 font-sans-semibold text-[15px] text-action-ink">Review sale</Text>
+          <Text className="font-sans-semibold text-[15px] text-action-ink">{money(total)}</Text>
+          <View className="h-10 w-8 items-center justify-center">
+            <Ionicons name="arrow-forward" size={18} color={colors.actionInk} />
           </View>
         </Pressable>
       )}

@@ -55,7 +55,7 @@ export function UpdateBanner() {
         className="flex-row items-center gap-3 rounded-card border border-line bg-surface px-4 py-3"
         style={{ shadowColor: "#000", shadowOpacity, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8 }}
       >
-        <Ionicons name="cloud-download-outline" size={20} color={colors.brandStrong} />
+        <Ionicons name="cloud-download-outline" size={20} color={colors.ink} />
         <View className="flex-1">
           <Text className="font-sans-semibold text-[15px] text-ink">Update ready</Text>
           <Text className="mt-0.5 font-sans text-[13px] text-ink-soft">
@@ -72,10 +72,10 @@ export function UpdateBanner() {
           }}
           disabled={restarting}
           accessibilityRole="button"
-          className="rounded-full bg-brand px-3.5 py-2"
+          className="rounded-tile bg-action px-3.5 py-2"
           style={{ opacity: restarting ? 0.6 : 1 }}
         >
-          <Text className="font-sans-semibold text-sm text-brand-ink">
+          <Text className="font-sans-semibold text-sm text-action-ink">
             {restarting ? "Restarting…" : "Restart"}
           </Text>
         </Pressable>

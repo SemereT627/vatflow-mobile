@@ -48,8 +48,8 @@ const ITEM_W = 76;
 const ITEM_H = 52;
 const PAD = 6;
 
-/** Dark pill floating on the page that hugs its items: icon over label on
- * every tab, and a lime pill that slides to the active one. */
+/** Bar floating on the page that hugs its items: icon over label on every
+ * tab, and a raised tile that slides to the active one. */
 function FloatingTabBar({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const styles = useStyles(makeStyles);
@@ -101,7 +101,7 @@ function FloatingTabBar({ state, navigation }: TabBarProps) {
   );
 }
 
-/** Muted outline icon and the dark filled one stacked; focus crossfades them. */
+/** Muted outline icon and the bright filled one stacked; focus crossfades them. */
 function TabItem({
   tab,
   focused,
@@ -130,8 +130,8 @@ function TabItem({
         </Text>
       </Animated.View>
       <Animated.View style={[styles.layer, StyleSheet.absoluteFill, { opacity: fade }]}>
-        <Ionicons name={tab.iconActive} size={22} color={colors.brandInk} />
-        <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.label, { color: colors.brandInk }]}>
+        <Ionicons name={tab.iconActive} size={22} color={colors.ink} />
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.label, { color: colors.ink }]}>
           {tab.label}
         </Text>
       </Animated.View>
@@ -145,7 +145,7 @@ const makeStyles = (colors: Palette) =>
     bar: {
       flexDirection: "row",
       padding: PAD,
-      borderRadius: radius.pill,
+      borderRadius: radius.card + PAD,
       borderWidth: 1,
       borderColor: colors.line,
       backgroundColor: colors.surface,
@@ -160,13 +160,13 @@ const makeStyles = (colors: Palette) =>
       left: PAD,
       width: ITEM_W,
       height: ITEM_H,
-      borderRadius: ITEM_H / 2,
-      backgroundColor: colors.brand,
+      borderRadius: radius.card,
+      backgroundColor: colors.raised,
     },
     item: { width: ITEM_W, height: ITEM_H },
     layer: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
     // Full item width, not shrink-to-fit: Android (Samsung fonts, big font scale)
     // measures the word a bit narrower than it draws, which wrapped "New sale" to
     // "New" and clipped "History" to "Histor".
-    label: { fontFamily: fonts.semibold, fontSize: 11, alignSelf: "stretch", textAlign: "center" },
+    label: { fontFamily: fonts.medium, fontSize: 11, alignSelf: "stretch", textAlign: "center" },
   });

@@ -10,7 +10,7 @@ import { calcLine, lineTotal } from "@/lib/vat";
 import { addisTodayIso } from "@/lib/date";
 import { useTheme } from "@/context/theme-context";
 import { useCart } from "@/context/cart-context";
-import { IconTile, Label, ScreenHeader, Stepper, money } from "@/components/pulse";
+import { IconTile, Label, ScreenHeader, Stepper, money } from "@/components/kit";
 
 export default function SaleReviewScreen() {
   const { colors } = useTheme();
@@ -140,7 +140,7 @@ export default function SaleReviewScreen() {
             <View className="h-[50px] flex-row items-center gap-2.5 rounded-row border border-line bg-surface px-3.5">
               <Ionicons name={editing ? "lock-closed-outline" : "receipt-outline"} size={18} color={colors.inkFaint} />
               <TextInput
-                className={`flex-1 font-mono text-base ${editing ? "text-ink-soft" : "text-ink"}`}
+                className={`flex-1 font-sans-medium text-base ${editing ? "text-ink-soft" : "text-ink"}`}
                 placeholder="VAT receipt number"
                 placeholderTextColor={colors.inkFaint}
                 value={receiptNumber}
@@ -179,7 +179,7 @@ export default function SaleReviewScreen() {
                           selectTextOnFocus
                           keyboardType="decimal-pad"
                           defaultValue={String(line.quantity)}
-                          className="min-w-12 rounded-lg bg-background px-1 py-0.5 text-center font-mono-semibold text-sm text-ink"
+                          className="min-w-12 rounded-lg bg-background px-1 py-0.5 text-center font-sans-semibold text-sm text-ink"
                           onEndEditing={(e) => {
                             commitLineQuantity(line.productId!, e.nativeEvent.text);
                             setEditingQtyId(null);
@@ -191,22 +191,22 @@ export default function SaleReviewScreen() {
                         />
                       ) : (
                         <Pressable onPress={() => setEditingQtyId(line.productId!)} hitSlop={6}>
-                          <Text className="min-w-7 text-center font-mono-semibold text-sm text-ink">{line.quantity}</Text>
+                          <Text className="min-w-7 text-center font-sans-semibold text-sm text-ink">{line.quantity}</Text>
                         </Pressable>
                       )}
                     </Stepper>
                   </View>
                   <View className="flex-row items-center gap-2">
-                    <Text className="font-mono text-xs text-ink-soft">{line.unitShortCode ?? "—"} ·</Text>
+                    <Text className="font-sans-medium text-xs text-ink-soft">{line.unitShortCode ?? "—"} ·</Text>
                     <TextInput
                       key={line.productId}
-                      className="h-[30px] w-[88px] rounded-lg border border-line bg-background px-2 py-0 font-mono text-xs text-ink"
+                      className="h-[30px] w-[88px] rounded-lg border border-line bg-background px-2 py-0 font-sans-medium text-xs text-ink"
                       defaultValue={String(line.unitPrice)}
                       onEndEditing={(e) => updateLinePrice(line.productId!, e.nativeEvent.text)}
                       keyboardType="decimal-pad"
                     />
                     <Text className="font-sans text-xs text-ink-soft">each</Text>
-                    <Text className="ml-auto font-mono text-[13px] text-ink">
+                    <Text className="ml-auto font-sans-medium text-[13px] text-ink">
                       {money(lineTotal(line.quantity, line.unitPrice))}
                     </Text>
                   </View>
@@ -244,7 +244,7 @@ export default function SaleReviewScreen() {
           ) : (
             <Pressable
               onPress={() => setShowBuyer(true)}
-              className="h-10 flex-row items-center gap-1.5 self-start rounded-full border border-line bg-surface px-3.5"
+              className="h-10 flex-row items-center gap-1.5 self-start rounded-tile border border-line bg-surface px-3.5"
             >
               <Ionicons name="add" size={16} color={colors.inkSoft} />
               <Text className="font-sans-medium text-[13px] text-ink-soft">
@@ -262,11 +262,11 @@ export default function SaleReviewScreen() {
             <View className="mb-2.5 mt-3.5 h-px bg-line" />
             <View className="flex-row justify-between py-0.5">
               <Text className="font-sans text-[13px] text-ink-soft">Before VAT</Text>
-              <Text className="font-mono text-[13px] text-ink">{money(totals.net)}</Text>
+              <Text className="font-sans-medium text-[13px] text-ink">{money(totals.net)}</Text>
             </View>
             <View className="flex-row justify-between py-0.5">
               <Text className="font-sans text-[13px] text-ink-soft">VAT {(vatRate * 100).toFixed(0)}%</Text>
-              <Text className="font-mono text-[13px] text-ink">{money(totals.vat)}</Text>
+              <Text className="font-sans-medium text-[13px] text-ink">{money(totals.vat)}</Text>
             </View>
           </View>
         </ScrollView>
@@ -275,9 +275,9 @@ export default function SaleReviewScreen() {
           <Pressable
             onPress={confirmSave}
             disabled={submitting}
-            className={`h-[52px] items-center justify-center rounded-full bg-brand ${submitting ? "opacity-50" : ""}`}
+            className={`h-[52px] items-center justify-center rounded-row bg-action ${submitting ? "opacity-50" : ""}`}
           >
-            <Text className="font-sans-semibold text-[15px] text-brand-ink">
+            <Text className="font-sans-semibold text-[15px] text-action-ink">
               {submitting ? "Saving…" : editing ? "Resubmit for review" : "Save sale"}
             </Text>
           </Pressable>

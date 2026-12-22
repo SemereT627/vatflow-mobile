@@ -8,7 +8,7 @@ import { useAuth } from "@/context/auth-context";
 import { getCachedProfile, getSyncIssue, type CachedProfile, type SyncIssue } from "@/lib/db";
 import { refreshProfile, runSaleSync } from "@/lib/sync";
 import { useTheme } from "@/context/theme-context";
-import { Label, PillTabs, ScreenHeader, StatusPill } from "@/components/pulse";
+import { Label, PillTabs, ScreenHeader, StatusPill } from "@/components/kit";
 
 function initialsOf(name: string): string {
   return name
@@ -72,11 +72,11 @@ export default function ProfileScreen() {
       <ScreenHeader title="Profile" subtitle="Account and sync" topInset={insets.top} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
         <View className="flex-row items-center gap-3.5 rounded-card border border-line bg-surface p-4">
-          <View className="h-14 w-14 items-center justify-center rounded-full bg-brand">
+          <View className="h-14 w-14 items-center justify-center rounded-full bg-raised">
             {loading && !profile ? (
-              <ActivityIndicator color={colors.brandInk} />
+              <ActivityIndicator color={colors.ink} />
             ) : (
-              <Text className="font-sans-semibold text-xl text-brand-ink">{initialsOf(fullName || "?")}</Text>
+              <Text className="font-sans-semibold text-xl text-ink">{initialsOf(fullName || "?")}</Text>
             )}
           </View>
           <View className="flex-1">
@@ -98,11 +98,11 @@ export default function ProfileScreen() {
             <Text className="mb-3 mt-2 font-sans-semibold text-[15px] text-ink">{profile.shop.businessName}</Text>
             <View className="flex-row justify-between border-t border-line py-2.5">
               <Text className="font-sans text-[13px] text-ink-soft">TIN</Text>
-              <Text className="font-mono text-[13px] text-ink">{profile.shop.tin ?? "—"}</Text>
+              <Text className="font-sans-medium text-[13px] text-ink">{profile.shop.tin ?? "—"}</Text>
             </View>
             <View className="flex-row justify-between border-t border-line py-2.5">
               <Text className="font-sans text-[13px] text-ink-soft">VAT rate</Text>
-              <Text className="font-mono text-[13px] text-ink">{(profile.shop.vatRate * 100).toFixed(0)}%</Text>
+              <Text className="font-sans-medium text-[13px] text-ink">{(profile.shop.vatRate * 100).toFixed(0)}%</Text>
             </View>
           </View>
         )}
@@ -123,7 +123,7 @@ export default function ProfileScreen() {
           <Pressable
             onPress={handleSyncNow}
             disabled={syncing}
-            className={`h-11 flex-row items-center justify-center gap-2 rounded-full border border-line bg-surface-2 ${
+            className={`h-11 flex-row items-center justify-center gap-2 rounded-row bg-raised ${
               syncing ? "opacity-50" : ""
             }`}
           >
@@ -146,7 +146,7 @@ export default function ProfileScreen() {
 
         <Pressable
           onPress={handleSignOut}
-          className="mt-1 h-12 flex-row items-center justify-center gap-2 rounded-full bg-critical-bg"
+          className="mt-1 h-12 flex-row items-center justify-center gap-2 rounded-row bg-critical-bg"
         >
           <Ionicons name="log-out-outline" size={16} color={colors.critical} />
           <Text className="font-sans-semibold text-[15px] text-critical">Sign out</Text>
